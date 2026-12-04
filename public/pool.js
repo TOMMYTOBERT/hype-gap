@@ -29,9 +29,10 @@ function renderFacts(h, addr) {
 let poolSeq = 0;  // ignore a slow response for a pool that is no longer selected
 async function loadPool(addr) {
   const seq = ++poolSeq;
+  poolCard = null;
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr)) { fill('title', el => { el.textContent = 'Unknown pool'; }); return; }
   fill('raw', el => { el.href = `pools/${addr}.json`; });
-  fill('links', el => { el.innerHTML = `<a href="https://www.geckoterminal.com/solana/pools/${addr}" target="_blank" rel="noopener">GeckoTerminal</a><a href="https://solscan.io/account/${addr}" target="_blank" rel="noopener">Solscan</a><a href="pool.html?a=${addr}">Permalink</a>`; });
+  fill('links', el => { el.innerHTML = `<a href="https://www.geckoterminal.com/solana/pools/${addr}" target="_blank" rel="noopener">GeckoTerminal</a><a href="https://solscan.io/account/${addr}" target="_blank" rel="noopener">Solscan</a><a href="pool.html?a=${addr}">Permalink</a><button type="button" class="linkbtn" data-card="pool" hidden>Save as image</button>`; });
   const r = await fetch(`pools/${addr}.json`, { cache: 'no-store' });
   if (seq !== poolSeq) return;
   if (!r.ok) {
@@ -47,6 +48,8 @@ async function loadPool(addr) {
   fill('dex', el => { el.textContent = h.dex ? `on ${h.dex}` : ''; });
 
   renderFacts(h, addr);
+  poolCard = { name: h.name, group: P.at(-1)[4], rank: P.at(-1)[1], dex: h.dex, buyers: P.at(-1)[2], sellers: P.at(-1)[3], liq: P.at(-1)[6], born: h.born, at: P.at(-1)[0] };
+  fill('links', el => { const b = el.querySelector('[data-card]'); if (b) b.hidden = false; });
   if (document.body.dataset.page === 'pool' && h.born) fetch('board.json', { cache: 'no-store' }).then(r => r.json()).then(b => renderRisk(h.born, b, h.points.at(-1)[0])).catch(() => {});
   const last = P.at(-1), first = P[0];
   fill('now-buyers', el => { el.textContent = num(last[2]); if (document.body.dataset.page === 'pool') countWhenIn(el); });

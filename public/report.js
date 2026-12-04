@@ -16,6 +16,7 @@ async function load() {
   $('share').textContent = r.top50Share != null ? `${Math.round(r.top50Share * 100)}%` : '…';
   countWhenIn($('share'));
   renderAgeGrids(r.ages);
+  ageCard = { sp: r.ages, title: `Pool age on ${day(d)}`, scope: `Pools flagged on ${day(d)} UTC${r.final ? '' : ', day still running'}`, stamp: `Daily report, ${d}` };
   $('share-caption').textContent = `of the top 50 trending pools had fewer than 75 buyers or looked automated, averaged over ${r.scans} scan${r.scans === 1 ? '' : 's'}`;
 
   const H = ['1h', '6h', '24h'];

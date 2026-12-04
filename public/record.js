@@ -135,6 +135,7 @@ async function load() {
     board = b;
     const h = renderTop(b);
     renderAgeGrids(b.ageSplit);
+    ageCard = { sp: b.ageSplit, title: 'Pool age told more than buyers', scope: `Every pool flagged since ${utc(b.rulesSince || b.since)}`, stamp: `Data to ${utc(b.updatedAt)}` };
     renderStats(b, h);
     renderAge(b, h || [...HORIZONS].reverse().find(x => b.ageSplit?.[x]) || '1h');
     renderChart(b.track || {});

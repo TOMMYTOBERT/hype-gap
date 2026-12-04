@@ -97,7 +97,9 @@ function ageRisk(born, b, at) {
     ? ` Those pulled went a median <b>${Math.round(p.newAfterBirthMin)} min after launch</b>; this one was ${Math.round((at - born) / 6e4)} min old at our last scan.` : '';
   return { bad: fresh && k >= 25, html: `<b>${fresh ? 'Under 1 hour old.' : 'Over 1 hour old.'}</b> Of ${num(s.n)} pools we flagged at this age, <b>${num(s.pulled)} (${k}%)</b> had their liquidity pulled by the ${h} check.${when}` };
 }
+let riskBoard = null;  // the board the last risk line used, for the pool card
 function renderRisk(born, b, at) {
+  riskBoard = b;
   const el = $('d-risk');
   if (!el) return;
   const r = ageRisk(born, b, at);
