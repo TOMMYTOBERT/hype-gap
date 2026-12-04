@@ -226,7 +226,32 @@ code { font-family: var(--font-body); }
 .wallet-form .find input { width: 100%; }
 .wallet-dlg .proof-result { margin-top: var(--space-md); }
 
+/* ---------- the other pages, in the terminal's chrome ---------- */
+.terminal.doc { height: auto; overflow: visible; display: block; }
+.doc .tbar nav { margin-left: auto; }
+.doc main, .doc .foot { max-width: 1280px; }
+.doc main { margin-inline: auto; }
+.doc main > .container { padding-inline: var(--gutter); }
+.doc .sec-head { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); }
+.doc .age-split { font-size: var(--text-sm); max-width: 90ch; }
+.doc .top, .doc .pool-top { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-xl); padding-block: var(--space-xl) var(--space-lg); }
+.doc h1, .doc .pool-top h1 { font-size: var(--text-3xl); max-width: none; line-height: 1.1; margin-top: 0; }
+.doc .lede { font-size: var(--text-md); color: var(--color-ink-2); max-width: 80ch; margin-top: var(--space-sm); }
+.doc .plate { border: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); }
+.doc .sign { padding: var(--space-md) var(--space-lg); min-width: 240px; }
+.doc .sign .figure { font-size: var(--text-3xl); line-height: 1; }
+.doc .sign figcaption { font-size: var(--text-xs); color: var(--color-muted); max-width: 30ch; }
+.doc .sec-head { border-top: var(--rule-hair) solid var(--color-rule); padding-bottom: var(--space-md); padding-top: var(--space-md); }
+.doc h2 { font-size: var(--text-lg); }
+.doc .record, .doc .calls, .doc .proof, .doc .method { padding-top: var(--space-xl); }
+.doc .pool-sec { padding-top: var(--space-lg); }
+.doc .stats, .doc .facts { border-color: var(--color-rule); border-width: var(--rule-hair); }
+.doc .table-view th, .doc .calls-table th, .doc .proof-list th { border-bottom: var(--rule-hair) solid var(--color-ink-rule); }
+.doc .age-split { border-left-color: var(--color-accent-2); }
+.doc .foot { border-top: var(--rule-hair) solid var(--color-rule); }
+
 @media (max-width: 60rem) {
+  .doc .top, .doc .pool-top { grid-template-columns: minmax(0, 1fr); }
   .terminal { height: auto; overflow: visible; display: block; }
   .term { display: block; }
   .detail { display: none; }
