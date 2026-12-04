@@ -13,9 +13,8 @@ const ageMin = p => p.born && board ? Math.max(0, (Date.parse(board.updatedAt) -
 
 // ---------- the finding, always on screen ----------
 function renderTicker(b) {
-  const a = b.ageSplit?.['24h']?.new.n >= 20 ? b.ageSplit['24h'] : b.ageSplit?.['6h']?.new.n >= 20 ? b.ageSplit['6h'] : b.ageSplit?.['1h'];
-  const h = a === b.ageSplit?.['24h'] ? '24h' : a === b.ageSplit?.['6h'] ? '6h' : '1h';
-  if (a?.new.n) {
+  const h = ageHorizon(b.ageSplit), a = b.ageSplit?.[h];
+  if (a) {
     $('t-age').innerHTML = `<b>${Math.round(100 * a.new.pulled / a.new.n)}%</b> <span>of new pools pulled by the ${h} check, against ${Math.round(100 * a.older.pulled / (a.older.n || 1))}% of older ones</span>`;
     $('t-age').dataset.tip = `Pool age, all groups|${a.new.pulled} of ${a.new.n} pools under 1 hour old when flagged|${a.older.pulled} of ${a.older.n} older pools|Liquidity under $1k at the ${h} check`;
   }
@@ -67,6 +66,7 @@ function renderKpis(p) {
   $('kpis').innerHTML = k.map(([l, v, c]) => `<div class="${c || ''}"><dt>${l}</dt><dd>${v}</dd></div>`).join('');
   $('d-group').innerHTML = `${sq(p.group)}${esc(GROUPS[p.group])}${p.rank ? `, #${p.rank} trending` : ''}`;
   $('d-why').textContent = [p.why, p.holders].filter(Boolean).join('. ');
+  renderRisk(p.born, board, Date.parse(board.updatedAt));
 }
 
 function select(addr, { push = true } = {}) {
@@ -77,7 +77,7 @@ function select(addr, { push = true } = {}) {
     a.classList.toggle('on', on);
     if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
   }
-  if (p) renderKpis(p); else { $('kpis').innerHTML = ''; $('d-group').textContent = 'Not in a group right now'; $('d-why').textContent = ''; }
+  if (p) renderKpis(p); else { $('kpis').innerHTML = ''; $('d-risk').hidden = true; $('d-group').textContent = 'Not in a group right now'; $('d-why').textContent = ''; }
   $('title').textContent = p?.name || 'Loading';
   if (push) { const u = new URL(location.href); u.searchParams.set('p', addr); history.replaceState(null, '', u); }
   loadPool(addr).catch(e => { $('verdict').textContent = `Could not load this pool (${e.message}).`; });

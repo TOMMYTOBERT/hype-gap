@@ -47,6 +47,7 @@ async function loadPool(addr) {
   fill('dex', el => { el.textContent = h.dex ? `on ${h.dex}` : ''; });
 
   renderFacts(h, addr);
+  if (document.body.dataset.page === 'pool' && h.born) fetch('board.json', { cache: 'no-store' }).then(r => r.json()).then(b => renderRisk(h.born, b, h.points.at(-1)[0])).catch(() => {});
   const last = P.at(-1), first = P[0];
   fill('now-buyers', el => { el.textContent = num(last[2]); if (document.body.dataset.page === 'pool') countWhenIn(el); });
   fill('now-caption', el => { el.textContent = `buyers and ${num(last[3])} sellers in the hour before our last scan`; });

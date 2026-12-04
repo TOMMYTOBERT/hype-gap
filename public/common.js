@@ -84,10 +84,31 @@ function countUp(el) {
 }
 const countWhenIn = el => { const r = el?.closest('.reveal'); if (r) whenIn(r).then(() => countUp(el)); else if (el) countUp(el); };
 
+// the pool-age finding uses the longest checkpoint with 20+ pools on both sides
+const ageHorizon = sp => ['24h', '6h', '1h'].find(x => sp?.[x]?.new.n >= 20 && sp?.[x]?.older.n >= 20);
+
+// what happened to pools of this age that we flagged before: a base rate from our own track record, not a prediction
+// `at` is the time of our last scan, so the age matches the rest of the page
+function ageRisk(born, b, at) {
+  const h = born && ageHorizon(b?.ageSplit);
+  if (!h) return null;
+  const fresh = at - born < 3600e3, s = b.ageSplit[h][fresh ? 'new' : 'older'], k = Math.round(100 * s.pulled / s.n), p = b.pulls;
+  const when = fresh && p?.newPulled >= 10 && p.newAfterBirthMin != null
+    ? ` Those pulled went a median <b>${Math.round(p.newAfterBirthMin)} min after launch</b>; this one was ${Math.round((at - born) / 6e4)} min old at our last scan.` : '';
+  return { bad: fresh && k >= 25, html: `<b>${fresh ? 'Under 1 hour old.' : 'Over 1 hour old.'}</b> Of ${num(s.n)} pools we flagged at this age, <b>${num(s.pulled)} (${k}%)</b> had their liquidity pulled by the ${h} check.${when}` };
+}
+function renderRisk(born, b, at) {
+  const el = $('d-risk');
+  if (!el) return;
+  const r = ageRisk(born, b, at);
+  el.hidden = !r;
+  if (r) { el.innerHTML = r.html; el.classList.toggle('bad', r.bad); }
+}
+
 // the pool-age finding as two grids of 100 squares (each square is 1% of pools, red = liquidity pulled)
 function renderAgeGrids(sp) {
   sp = sp || {};
-  const h = ['24h', '6h', '1h'].find(x => sp[x]?.new.n >= 20 && sp[x]?.older.n >= 20), sec = $('finding');
+  const h = ageHorizon(sp), sec = $('finding');
   if (!h) { sec.hidden = true; return; }
   const draw = (id, s, label) => {
     const k = Math.round(100 * s.pulled / s.n);

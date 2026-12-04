@@ -130,7 +130,7 @@ export function markPulls(events, now, liq, minLiq = 1000) {
 
 // Per pool (first flag), minutes from flag to pull and from pool creation to pull.
 export function pullTimes(events) {
-  const seen = new Set(), flag = [], born = [];
+  const seen = new Set(), flag = [], born = [], newBorn = [];
   let watched = 0;
   for (const e of events) {
     if (e.t < PULL_SINCE || seen.has(e.address)) continue;
@@ -139,9 +139,10 @@ export function pullTimes(events) {
     if (e.pulledAt == null) continue;
     flag.push((e.pulledAt - e.t) / 6e4);
     if (e.born) born.push((e.pulledAt - e.born) / 6e4);
+    if (e.born && e.t - e.born < NEW_POOL) newBorn.push((e.pulledAt - e.born) / 6e4);  // new when flagged
   }
   const med = xs => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b); return median(s); };
-  return { watched, pulled: flag.length, afterFlagMin: med(flag), afterBirthMin: med(born) };
+  return { watched, pulled: flag.length, afterFlagMin: med(flag), afterBirthMin: med(born), newPulled: newBorn.length, newAfterBirthMin: med(newBorn) };
 }
 
 // Token index for the wallet check: every token whose pool was flagged in the last `days` days, keyed by

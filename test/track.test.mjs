@@ -64,14 +64,15 @@ test('time to pull: first scan under $1k within 2h of a flag, median minutes', (
     { group: 'crowd', address: 'A', t, born: t - 20 * m, price: 1, at: {} },
     { group: 'radar', address: 'B', t, born: t - 40 * m, price: 1, at: {} },
     { group: 'automated', address: 'C', t, price: 1, at: {} },
+    { group: 'crowd', address: 'D', t, born: t - 120 * m, price: 1, at: {} },  // 2h old when flagged: not new
   ];
-  assert.deepEqual([...watchPulls(ev, t + 5 * m)], ['A', 'B', 'C']);
-  markPulls(ev, t + 10 * m, new Map([['A', 50], ['B', 5000]]));
+  assert.deepEqual([...watchPulls(ev, t + 5 * m)], ['A', 'B', 'C', 'D']);
+  markPulls(ev, t + 10 * m, new Map([['A', 50], ['B', 5000], ['D', 0]]));
   markPulls(ev, t + 30 * m, new Map([['A', 0], ['B', 10]]));          // A keeps its first time
   markPulls(ev, t + 3 * 3600e3, new Map([['C', 0]]));                  // past the 2h watch: ignored
   assert.equal(ev[0].pulledAt, t + 10 * m);
   assert.equal(ev[2].pulledAt, undefined);
-  assert.deepEqual(pullTimes(ev), { watched: 3, pulled: 2, afterFlagMin: 20, afterBirthMin: 50 });
+  assert.deepEqual(pullTimes(ev), { watched: 4, pulled: 3, afterFlagMin: 10, afterBirthMin: 70, newPulled: 2, newAfterBirthMin: 50 });
 });
 
 test('tokenIndex: one entry per mint, latest pool, pulled if any flag lost its liquidity', () => {
