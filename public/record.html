@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Track record and proof: Hype Gap</title>
+  <meta name="description" content="What happened to every flagged Solana pool 1h, 6h and 24h later, with each flag proven on Solana before it was graded.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="alternate" type="application/rss+xml" title="Hype Gap daily report" href="feed.xml">
+</head>
+<body data-page="record">
+  <header class="bar">
+    <div class="container bar-row">
+      <a class="wordmark" href="./">Hype Gap</a>
+      <nav aria-label="Pages"><a href="./">Terminal</a><a href="record.html" aria-current="page">Track record</a><a href="report.html">Daily report</a><a href="record.html#method">Method</a></nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="container top">
+      <div class="top-text">
+        <h1>Called, then graded</h1>
+        <p class="lede" id="headline">Every flagged pool is priced again 1h, 6h and 24h later, and every flag is on Solana before it is graded.</p>
+      </div>
+      <figure class="plate sign" id="sign" aria-live="polite">
+        <span class="figure" id="sign-figure">…</span>
+        <figcaption id="sign-caption">of pools under 1 hour old when flagged had their liquidity pulled</figcaption>
+      </figure>
+    </section>
+
+    <section class="container record" id="record" aria-labelledby="record-title">
+      <div class="sec-head">
+        <h2 id="record-title">Track record</h2>
+        <p>Every pool is logged at its price when it first enters a group, then priced again 1h, 6h and 24h later. The trending top 50 is the baseline.</p>
+      </div>
+      <div class="stats" id="tiles"></div>
+      <p class="note" id="tiles-note"></p>
+      <p class="age-split" id="age-split" hidden></p>
+      <div class="legend" id="legend"></div>
+      <div class="multiples" id="chart"></div>
+      <details class="table-view">
+        <summary>Show as a table</summary>
+        <div class="table-scroll"><table id="track"></table></div>
+      </details>
+    </section>
+
+    <section class="container calls" id="calls" aria-labelledby="calls-title">
+      <div class="sec-head">
+        <h2 id="calls-title">Graded flags</h2>
+        <p>Each flag goes onto Solana before its first checkpoint, so it was public before anyone knew the outcome. The latest graded flags, with the proof that covers each one.</p>
+      </div>
+      <div class="table-scroll"><table class="calls-table" id="calls-table"><tbody><tr><td class="state">No flag has reached its 1h checkpoint yet.</td></tr></tbody></table></div>
+    </section>
+
+    <section class="container proof" id="proof" aria-labelledby="proof-title">
+      <div class="sec-head">
+        <h2 id="proof-title">Proof on Solana</h2>
+        <p>Every flag is written to a public log the moment it happens. Every 30 minutes a fingerprint of that log is stored on Solana, so no result can be added, removed or edited afterwards. Check it yourself.</p>
+      </div>
+      <div class="proof-grid">
+        <div class="plate proof-plate">
+          <p class="proof-label">Latest proof</p>
+          <p class="proof-main" id="proof-latest">No proof written yet.</p>
+          <button type="button" class="btn" id="verify" disabled>Check it against the chain</button>
+          <p class="proof-result" id="verify-result" aria-live="polite"></p>
+        </div>
+        <div class="table-scroll proof-list"><table id="proofs"></table></div>
+      </div>
+      <p class="note"><a href="ledger.jsonl">Download the log (ledger.jsonl)</a>. Its SHA-256, over the first <i>bytes</i> bytes, must equal the hash in the memo.</p>
+    </section>
+
+    <section class="container method" id="method" aria-labelledby="method-title">
+      <div class="sec-head"><h2 id="method-title">Method</h2></div>
+      <div class="method-grid">
+        <div><h3>What is scanned</h3><p>Every cycle: the 200 Solana pools trending on GeckoTerminal for the last hour, GeckoTerminal’s top searches, and 300 pools from its screener (busiest by 24h trades, and the biggest 1h movers with 200+ trades and $10k+ liquidity).</p></div>
+        <div><h3>What decides a group</h3><p>Only last-hour pool data: buys, sells, distinct buyers and sellers, volume, liquidity and the 6-hour buy count. Each row says which number put it there. Pools called a real crowd or rising are then checked against their last 300 trades over $10: if 30 or fewer wallets are behind them, the buyer count is padded or the pool trades with itself, and it moves to “looks automated”. Majors, stablecoins and pools under $1k liquidity are left out.</p></div>
+        <div><h3>How the record works</h3><p>A pool is logged once per group per 24 hours, at its price when flagged. Checkpoints are priced on the first scan after 1h, 6h and 24h, up to 2h late; a missed one is skipped, never estimated. A pool whose liquidity is under $1k at a checkpoint counts as −100%: the chart may still show a price, but nobody can sell into it. Pool age comes from GeckoTerminal’s pool creation time. Only a pool’s first flag in a group enters the medians, and the range shown is a 95% interval. The medians count flags from 4 Dec 2026 10:22 UTC, when the wallet check went live; earlier flags stay in the log.</p></div>
+        <div><h3>Limits</h3><p>“Looks automated” is a pattern, not proof. Buyer counts include bots and bundled wallets. Thin pools can jump on one trade, so medians are used. Not financial advice.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="tooltip" id="tip" role="tooltip" hidden></div>
+  <footer class="container foot">
+    <p>Data provided by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a>. On-chain data provided by <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a>.</p>
+    <p><a href="board.json">Download the data (JSON)</a> <a href="ledger.jsonl">The flag log</a> <a href="feed.xml">RSS feed</a></p>
+  </footer>
+  <script src="common.js"></script>
+  <script src="record.js"></script>
+</body>
+</html>

@@ -41,3 +41,16 @@
 @media (prefers-color-scheme: dark) { :root { --band-bg: oklch(10% 0.012 262); --band-ink: oklch(96% 0.005 250); --band-muted: oklch(72% 0.012 255); --band-rule: oklch(27% 0.014 262); } }
 :root { --band-sell: oklch(72% 0.15 27); }
 @media (prefers-color-scheme: dark) { :root { --color-success: oklch(70% 0.14 150); --color-error: oklch(68% 0.17 27); } }
+/* the terminal is always the night colourway, like the board band it replaces */
+.terminal {
+  color-scheme: dark;
+  --color-paper: oklch(14% 0.012 262); --color-paper-2: oklch(18% 0.013 262); --color-paper-3: oklch(22% 0.014 262);
+  --color-ink: oklch(96% 0.005 250); --color-ink-2: oklch(84% 0.008 250); --color-muted: oklch(70% 0.012 255);
+  --color-rule: oklch(28% 0.014 262); --color-ink-rule: oklch(34% 0.014 262);
+  --color-accent: oklch(70% 0.19 299); --color-focus: oklch(72% 0.18 299);
+  --color-error: oklch(68% 0.17 27); --color-success: oklch(74% 0.15 150);
+  --line-crowd: oklch(66% 0.13 150); --line-few: oklch(68% 0.16 38); --line-auto: oklch(66% 0.15 330); --line-radar: oklch(72% 0.11 205);
+  --color-sell: oklch(66% 0.17 27);
+  --band-bg: oklch(14% 0.012 262); --band-ink: oklch(96% 0.005 250); --band-muted: oklch(70% 0.012 255); --band-rule: oklch(28% 0.014 262);
+  --backdrop: oklch(5% 0.01 262 / 0.7);
+}

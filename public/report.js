@@ -37,6 +37,6 @@ async function load() {
   $('worst').innerHTML = moves(r.worst);
 
   const p = r.proof;
-  if (p) $('proof').innerHTML = `The last proof covering this day: <a href="https://solscan.io/tx/${esc(p.signature)}${p.cluster === 'devnet' ? '?cluster=devnet' : ''}" target="_blank" rel="noopener">${esc(p.signature.slice(0, 10))}…</a> at ${esc(p.at.slice(0, 16).replace('T', ' '))} UTC, covering the first ${p.lines.toLocaleString('en-US')} lines of <a href="ledger.jsonl">the log</a>. <a href="./#proof">Check it against the chain</a>.`;
+  if (p) $('proof').innerHTML = `The last proof covering this day: <a href="https://solscan.io/tx/${esc(p.signature)}${p.cluster === 'devnet' ? '?cluster=devnet' : ''}" target="_blank" rel="noopener">${esc(p.signature.slice(0, 10))}…</a> at ${esc(p.at.slice(0, 16).replace('T', ' '))} UTC, covering the first ${p.lines.toLocaleString('en-US')} lines of <a href="ledger.jsonl">the log</a>. <a href="record.html#proof">Check it against the chain</a>.`;
 }
 load().catch(e => { $('text').textContent = `The report could not be loaded (${e.message}).`; });

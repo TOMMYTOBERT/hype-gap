@@ -4,148 +4,95 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hype Gap: is this Solana trend real?</title>
-  <meta name="description" content="Every trending Solana pool, checked against who is actually buying, with a live track record of what happened next.">
+  <meta name="description" content="Every trending Solana pool, checked against who is actually buying, with a track record proven on Solana.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="alternate" type="application/rss+xml" title="Hype Gap daily report" href="feed.xml">
 </head>
-<body>
-  <header class="bar">
-    <div class="container bar-row">
-      <a class="wordmark" href="./">Hype Gap</a>
-      <nav aria-label="Sections">
-        <a href="#board">Board</a>
-        <a href="#wallet">Your wallet</a>
-        <a href="#record">Track record</a>
-        <a href="#calls">Graded</a>
-        <a href="#proof">Proof</a>
-        <a href="report.html">Daily report</a>
-        <a href="#method">Method</a>
-      </nav>
-      <p class="live" id="status" aria-live="polite"><span>Loading</span></p>
+<body class="terminal" data-page="terminal">
+  <header class="tbar">
+    <a class="wordmark" href="./">Hype Gap</a>
+    <div class="ticker" aria-live="polite">
+      <p class="tick" id="t-age"><b>…</b> <span>of new pools pulled</span></p>
+      <p class="tick" id="t-flag"><b>…</b> <span>top trending with few buyers or bots</span></p>
+      <p class="tick"><a href="record.html#proof" id="t-proof">Proof on Solana</a></p>
     </div>
+    <nav aria-label="Pages"><a href="./" aria-current="page">Terminal</a><a href="record.html">Track record</a><a href="report.html">Daily report</a></nav>
+    <button type="button" class="btn btn-sm" id="wallet-open">Connect wallet</button>
   </header>
 
-  <main>
-    <section class="container top">
-      <div class="top-text">
-        <h1>Is this trend real?</h1>
-        <p class="lede" id="headline">Every trending Solana pool, checked against who is actually buying.</p>
-      </div>
-      <figure class="plate sign" id="sign" aria-live="polite">
-        <span class="figure" id="sign-figure">…</span>
-        <figcaption id="sign-caption">of the top trending pools have fewer than 75 buyers or look automated</figcaption>
-      </figure>
-    </section>
-
-    <section class="band" id="board" aria-labelledby="board-title">
-      <div class="container">
-        <div class="band-head">
-          <h2 id="board-title">Live board</h2>
-          <p>GeckoTerminal’s 200 trending Solana pools this hour, plus 300 busy pools off the list, sorted by the last hour of trades.</p>
+  <main class="term">
+    <section class="list" aria-labelledby="list-title">
+      <div class="list-head">
+        <h2 id="list-title" class="visually-hidden">Trending Solana pools</h2>
+        <div class="choice" role="group" aria-label="Show group" id="choice">
+          <button type="button" data-g="all" aria-pressed="true">All<span class="n"></span></button>
+          <button type="button" data-g="crowd" aria-pressed="false" title="Real crowd"><i class="sq crowd" aria-hidden="true"></i>Crowd<span class="n"></span></button>
+          <button type="button" data-g="fewBuyers" aria-pressed="false" title="Few buyers"><i class="sq fewBuyers" aria-hidden="true"></i>Few<span class="n"></span></button>
+          <button type="button" data-g="automated" aria-pressed="false" title="Looks automated"><i class="sq automated" aria-hidden="true"></i>Bots<span class="n"></span></button>
+          <button type="button" data-g="radar" aria-pressed="false" title="Rising, not trending"><i class="sq radar" aria-hidden="true"></i>Rising<span class="n"></span></button>
         </div>
-        <div class="toolbar">
-          <div class="choice" role="group" aria-label="Show group" id="choice">
-            <button type="button" data-g="all" aria-pressed="true">All<span class="n"></span></button>
-            <button type="button" data-g="crowd" aria-pressed="false"><i class="sq crowd" aria-hidden="true"></i>Real crowd<span class="n"></span></button>
-            <button type="button" data-g="fewBuyers" aria-pressed="false"><i class="sq fewBuyers" aria-hidden="true"></i>Few buyers<span class="n"></span></button>
-            <button type="button" data-g="automated" aria-pressed="false"><i class="sq automated" aria-hidden="true"></i>Looks automated<span class="n"></span></button>
-            <button type="button" data-g="radar" aria-pressed="false"><i class="sq radar" aria-hidden="true"></i>Rising<span class="n"></span></button>
-          </div>
-          <label class="find"><span>Find a pool</span><input id="search" type="search" placeholder="TRUMP" autocomplete="off"></label>
-        </div>
+        <label class="find"><span class="visually-hidden">Find a pool</span><input id="search" type="search" placeholder="Find a pool or paste an address" autocomplete="off"></label>
         <p class="group-desc" id="group-desc"></p>
-        <div class="table-scroll">
-          <table class="board">
-            <thead>
-              <tr><th class="r">Rank</th><th>Pool</th><th>Group</th><th class="r">Buyers, last hour</th><th class="r">Sellers</th><th class="r hide-s">Liquidity</th><th class="r">Price, 1h</th><th class="hide-m">Why it is here</th></tr>
-            </thead>
-            <tbody id="rows"><tr><td colspan="8" class="state">Loading the latest scan</td></tr></tbody>
-          </table>
+        <div class="list-cols" aria-hidden="true"><span>#</span><span>Pool</span><span class="r">Buyers 1h</span><span class="r">Price 1h</span></div>
+      </div>
+      <ol class="rows" id="rows"><li class="state">Loading the latest scan</li></ol>
+    </section>
+
+    <section class="detail" id="detail" aria-labelledby="title">
+      <header class="d-head">
+        <div>
+          <h1 id="title">Pick a pool</h1>
+          <p class="d-sub"><span id="d-group"></span> <span id="dex"></span></p>
         </div>
-        <p class="board-foot" id="results" aria-live="polite"></p>
+        <p class="links" id="links"></p>
+      </header>
+      <dl class="kpis" id="kpis"></dl>
+      <p class="d-why" id="d-why"></p>
+      <p class="d-verdict" id="verdict"></p>
+      <div class="d-grid">
+        <div class="panel d-wide"><h2 class="ph">Buyers and sellers in the hour before each scan</h2><div id="flow"></div></div>
+        <div class="panel"><h2 class="ph">Price</h2><div id="price"></div></div>
+        <div class="panel"><h2 class="ph">Trending rank</h2><div id="rank"></div></div>
+        <div class="panel d-wide"><h2 class="ph">Group at each scan, last 48 hours</h2><div id="strip"></div><div class="legend" id="strip-legend"></div></div>
       </div>
-    </section>
-
-    <section class="container wallet" id="wallet" aria-labelledby="wallet-title">
-      <div class="sec-head">
-        <h2 id="wallet-title">Check your wallet</h2>
-        <p>See which of your tokens Hype Gap flagged in the last 24 hours, and whether their liquidity was pulled. Only your public address is read, straight from Solana; nothing is signed or stored.</p>
-      </div>
-      <div class="proof-grid">
-        <form class="plate proof-plate" id="wallet-form">
-          <button type="button" class="btn" id="wallet-connect">Connect wallet</button>
-          <label class="find" for="wallet-addr">or paste any Solana address
-            <input id="wallet-addr" name="address" autocomplete="off" spellcheck="false" placeholder="Wallet address">
-          </label>
-          <button type="submit" class="btn ghost">Check this address</button>
-          <p class="proof-result" id="wallet-status" aria-live="polite"></p>
-        </form>
-        <div class="table-scroll"><table class="calls-table" id="wallet-table" hidden></table></div>
-      </div>
-    </section>
-
-    <section class="container record" id="record" aria-labelledby="record-title">
-      <div class="sec-head">
-        <h2 id="record-title">Track record</h2>
-        <p>Every pool is logged at its price when it first enters a group, then priced again 1h, 6h and 24h later. The trending top 50 is the baseline.</p>
-      </div>
-      <div class="stats" id="tiles"></div>
-      <p class="note" id="tiles-note"></p>
-      <p class="age-split" id="age-split" hidden></p>
-      <div class="legend" id="legend"></div>
-      <div class="multiples" id="chart"></div>
-      <details class="table-view">
-        <summary>Show as a table</summary>
-        <div class="table-scroll"><table id="track"></table></div>
-      </details>
-    </section>
-
-    <section class="container calls" id="calls" aria-labelledby="calls-title">
-      <div class="sec-head">
-        <h2 id="calls-title">Called, then graded</h2>
-        <p>Each flag goes onto Solana before its first checkpoint, so it was public before anyone knew the outcome. The latest graded flags, with the proof that covers each one.</p>
-      </div>
-      <div class="table-scroll"><table class="calls-table" id="calls-table"><tbody><tr><td class="state">No flag has reached its 1h checkpoint yet.</td></tr></tbody></table></div>
-    </section>
-
-    <section class="container proof" id="proof" aria-labelledby="proof-title">
-      <div class="sec-head">
-        <h2 id="proof-title">Proof on Solana</h2>
-        <p>Every flag is written to a public log the moment it happens. Every 30 minutes a fingerprint of that log is stored on Solana, so no result can be added, removed or edited afterwards. Check it yourself.</p>
-      </div>
-      <div class="proof-grid">
-        <div class="plate proof-plate">
-          <p class="proof-label">Latest proof</p>
-          <p class="proof-main" id="proof-latest">No proof written yet.</p>
-          <button type="button" class="btn" id="verify" disabled>Check it against the chain</button>
-          <p class="proof-result" id="verify-result" aria-live="polite"></p>
-        </div>
-        <div class="table-scroll proof-list"><table id="proofs"></table></div>
-      </div>
-      <p class="note"><a href="ledger.jsonl">Download the log (ledger.jsonl)</a>. Its SHA-256, over the first <i>bytes</i> bytes, must equal the hash in the memo.</p>
-    </section>
-
-    <section class="container method" id="method" aria-labelledby="method-title">
-      <div class="sec-head"><h2 id="method-title">Method</h2></div>
-      <div class="method-grid">
-        <div><h3>What is scanned</h3><p>Every cycle: the 200 Solana pools trending on GeckoTerminal for the last hour, GeckoTerminal’s top searches, and 300 pools from its screener (busiest by 24h trades, and the biggest 1h movers with 200+ trades and $10k+ liquidity).</p></div>
-        <div><h3>What decides a group</h3><p>Only last-hour pool data: buys, sells, distinct buyers and sellers, volume, liquidity and the 6-hour buy count. Each row says which number put it there. Pools called a real crowd or rising are then checked against their last 300 trades over $10: if 30 or fewer wallets are behind them, the buyer count is padded or the pool trades with itself, and it moves to “looks automated”. Majors, stablecoins and pools under $1k liquidity are left out.</p></div>
-        <div><h3>How the record works</h3><p>A pool is logged once per group per 24 hours, at its price when flagged. Checkpoints are priced on the first scan after 1h, 6h and 24h, up to 2h late; a missed one is skipped, never estimated. A pool whose liquidity is under $1k at a checkpoint counts as −100%: the chart may still show a price, but nobody can sell into it. Pool age comes from GeckoTerminal’s pool creation time. Only a pool’s first flag in a group enters the medians, and the range shown is a 95% interval. The medians count flags from 4 Dec 2026 10:22 UTC, when the wallet check went live; earlier flags stay in the log.</p></div>
-        <div><h3>Limits</h3><p>“Looks automated” is a pattern, not proof. Buyer counts include bots and bundled wallets. Thin pools can jump on one trade, so medians are used. Not financial advice.</p></div>
-      </div>
+      <section id="facts-sec" class="d-facts" aria-labelledby="facts-title" hidden>
+        <h2 class="ph" id="facts-title">Behind the numbers</h2>
+        <dl class="facts" id="facts"></dl>
+      </section>
     </section>
   </main>
 
-  <div class="tooltip" id="tip" role="tooltip" hidden></div>
-
-  <footer class="container foot">
+  <footer class="tfoot">
+    <p class="live" id="status" aria-live="polite"><span>Loading</span></p>
     <p>Data provided by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a>. On-chain data provided by <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a>.</p>
-    <p><a href="board.json">Download the data (JSON)</a> <a href="report.html">Daily report</a> <a href="feed.xml">RSS feed</a></p>
+    <p><a href="board.json">Data (JSON)</a> <a href="feed.xml">RSS</a> <a href="record.html#method">Method</a></p>
   </footer>
-  <script src="app.js"></script>
+
+  <dialog class="wallet-dlg" id="wallet-dlg" aria-labelledby="wallet-title">
+    <div class="dlg-head">
+      <h2 id="wallet-title">Check your wallet</h2>
+      <button type="button" class="copy" id="wallet-close">Close</button>
+    </div>
+    <p class="dlg-note">Which of your tokens Hype Gap flagged in the last 24 hours, and whether their liquidity was pulled. Only your public address is read, straight from Solana; nothing is signed or stored.</p>
+    <form class="wallet-form" id="wallet-form">
+      <button type="button" class="btn" id="wallet-connect">Connect wallet</button>
+      <label class="find" for="wallet-addr">or paste any Solana address
+        <input id="wallet-addr" name="address" autocomplete="off" spellcheck="false" placeholder="Wallet address">
+      </label>
+      <button type="submit" class="btn ghost">Check this address</button>
+    </form>
+    <p class="proof-result" id="wallet-status" aria-live="polite"></p>
+    <div class="table-scroll"><table class="calls-table" id="wallet-table" hidden></table></div>
+  </dialog>
+
+  <div class="tooltip" id="tip" role="tooltip" hidden></div>
+  <script src="common.js"></script>
+  <script src="charts.js"></script>
+  <script src="pool.js"></script>
+  <script src="terminal.js"></script>
   <script src="ata.js"></script>
   <script src="wallet.js"></script>
 </body>

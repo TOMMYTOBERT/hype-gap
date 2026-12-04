@@ -10,18 +10,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-page="pool">
   <header class="bar">
     <div class="container bar-row">
       <a class="wordmark" href="./">Hype Gap</a>
-      <nav aria-label="Sections"><a href="./#board">Board</a><a href="./#wallet">Your wallet</a><a href="./#record">Track record</a><a href="report.html">Daily report</a><a href="./#method">Method</a></nav>
+      <nav aria-label="Pages"><a href="./">Terminal</a><a href="record.html">Track record</a><a href="report.html">Daily report</a></nav>
     </div>
   </header>
 
   <main class="container">
     <section class="pool-top">
       <div>
-        <a class="back" href="./">Back to the board</a>
+        <a class="back" href="./">Back to the terminal</a>
         <h1 id="title">Loading</h1>
         <span class="dexname" id="dex"></span>
         <p class="lede" id="verdict"></p>
@@ -69,6 +69,7 @@
     <p>Data provided by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a>. On-chain data provided by <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a>.</p>
     <p><a id="raw" href="board.json">This pool’s data (JSON)</a></p>
   </footer>
+  <script src="common.js"></script>
   <script src="charts.js"></script>
   <script src="pool.js"></script>
 </body>

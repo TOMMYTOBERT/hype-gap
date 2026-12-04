@@ -1,7 +1,7 @@
 // Wallet check: which of a wallet's tokens Hype Gap flagged in the last 24 hours.
 // Read-only: it uses the public address only and never asks the wallet to sign. For each flagged token
 // it derives the wallet's token account address (ata.js) and reads those accounts from a public Solana
-// RPC (rpc() in app.js); the address goes to that RPC, not to us. Uses GROUPS, $, esc, sq, board, rpc.
+// RPC (rpc() in common.js); the address goes to that RPC, not to us. Uses GROUPS, $, esc, sq, rpc (common.js) and board (terminal.js).
 const TOKEN_PROGRAMS = ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'];
 const isAddress = s => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s);
 const walletProvider = () => window.phantom?.solana || window.solflare || window.backpack?.solana || window.solana || null;
@@ -50,7 +50,7 @@ async function checkWallet(owner) {
     const ageAt = h => { if (!h.b) return '–'; const m = (h.t - h.b) / 6e4; return m < 60 ? `${Math.round(m)} min` : m < 2880 ? `${Math.round(m / 60)}h` : `${Math.round(m / 1440)} days`; };
     const status = h => h.pulled ? '<b class="bad">Liquidity pulled</b>' : live.has(h.a) ? 'On the board now' : 'Not on the board now';
     table.innerHTML = '<thead><tr><th>Pool</th><th>Status</th><th class="r">Since first flag</th><th>Last group</th><th>First flagged (UTC)</th><th class="r">Pool age then</th></tr></thead><tbody>' +
-      hits.map(h => `<tr><td><a href="pool.html?a=${encodeURIComponent(h.a)}">${esc(h.n)}</a><span class="dex">mint ${esc(h.mint.slice(0, 4))}…${esc(h.mint.slice(-4))}</span></td><td>${status(h)}</td><td class="r ${h.pct > 0 ? 'good' : h.pct < 0 ? 'bad' : ''}">${h.pct == null ? '–' : `${h.pct > 0 ? '+' : ''}${h.pct}% after ${h.h}`}</td>` +
+      hits.map(h => `<tr><td><a href="./?p=${encodeURIComponent(h.a)}" data-p="${esc(h.a)}">${esc(h.n)}</a><span class="dex">mint ${esc(h.mint.slice(0, 4))}…${esc(h.mint.slice(-4))}</span></td><td>${status(h)}</td><td class="r ${h.pct > 0 ? 'good' : h.pct < 0 ? 'bad' : ''}">${h.pct == null ? '–' : `${h.pct > 0 ? '+' : ''}${h.pct}% after ${h.h}`}</td>` +
         `<td><span class="grp">${sq(h.g)}${esc(GROUPS[h.g] || h.g)}</span></td><td>${when(h.t)}</td><td class="r">${ageAt(h)}</td></tr>`).join('') + '</tbody>';
     table.hidden = false;
   } catch (e) { out.textContent = `Could not read this address from Solana right now (${e.message}). Try again in a minute.`; }
@@ -70,4 +70,4 @@ $('wallet-connect').addEventListener('click', async () => {
 
 // a link with ?w=<address> runs the check on load, so a result can be shared
 const sharedWallet = new URLSearchParams(location.search).get('w');
-if (sharedWallet) { $('wallet-addr').value = sharedWallet; checkWallet(sharedWallet.trim()); }
+if (sharedWallet) { $('wallet-dlg')?.showModal(); $('wallet-addr').value = sharedWallet; checkWallet(sharedWallet.trim()); }
