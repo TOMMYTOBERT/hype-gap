@@ -59,3 +59,47 @@ document.addEventListener('click', async e => {
   try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; }
   setTimeout(() => { b.textContent = 'Copy'; }, 1500);
 });
+
+// reveal on scroll: .reveal elements get .in (and a 'reveal' event) when they first come into view
+function watchReveals() {
+  if (document.body.classList.contains('doc')) document.querySelectorAll('main section:not(.top):not(.pool-top)').forEach(s => s.classList.add('reveal'));
+  const els = document.querySelectorAll('.reveal:not(.in)');
+  if (!('IntersectionObserver' in window)) { els.forEach(el => { el.classList.add('in'); el.dispatchEvent(new Event('reveal')); }); return; }
+  const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); e.target.dispatchEvent(new Event('reveal')); io.unobserve(e.target); } }, { threshold: 0.15 });
+  els.forEach(el => io.observe(el));
+}
+const whenIn = el => el.classList.contains('in') ? Promise.resolve() : new Promise(r => el.addEventListener('reveal', r, { once: true }));
+
+// count a figure up from zero to the number already in it ("76%", "−3.8%", "3,313"), once
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countUp(el) {
+  const m = el?.textContent.trim().match(/^([−+-]?)([\d,]+(?:\.\d+)?)(%?)$/);
+  if (!m || still) return;
+  const to = parseFloat(m[2].replace(/,/g, '')), dec = (m[2].split('.')[1] || '').length, t0 = performance.now();
+  const tick = t => {
+    const k = Math.min(1, (t - t0) / 900), v = to * (1 - (1 - k) ** 3);
+    el.textContent = m[1] + v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + m[3];
+    if (k < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+const countWhenIn = el => { const r = el?.closest('.reveal'); if (r) whenIn(r).then(() => countUp(el)); else if (el) countUp(el); };
+
+// the pool-age finding as two grids of 100 squares (each square is 1% of pools, red = liquidity pulled)
+function renderAgeGrids(sp) {
+  sp = sp || {};
+  const h = ['24h', '6h', '1h'].find(x => sp[x]?.new.n >= 20 && sp[x]?.older.n >= 20), sec = $('finding');
+  if (!h) { sec.hidden = true; return; }
+  const draw = (id, s, label) => {
+    const k = Math.round(100 * s.pulled / s.n);
+    $(id).innerHTML = Array.from({ length: 100 }, (_, i) => i < k ? `<i class="on" style="--k:${i}"></i>` : '<i></i>').join('');
+    $(id).setAttribute('aria-label', `${label}: ${k} of 100 squares red, ${s.pulled} of ${s.n} pools had their liquidity pulled`);
+    return k;
+  };
+  const a = sp[h], kn = draw('dots-new', a.new, 'Pools under 1 hour old'), ko = draw('dots-old', a.older, 'Older pools');
+  $('cap-new').innerHTML = `<b class="bad">${kn}%</b> of pools <b>under 1 hour old</b> when flagged lost their liquidity by the ${h} check <span>(${a.new.pulled} of ${a.new.n})</span>`;
+  $('cap-old').innerHTML = `<b>${ko}%</b> of <b>older pools</b> did <span>(${a.older.pulled} of ${a.older.n})</span>`;
+  sec.hidden = false;
+}
+
+watchReveals();

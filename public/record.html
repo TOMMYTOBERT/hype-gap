@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="alternate" type="application/rss+xml" title="Hype Gap daily report" href="feed.xml">
+  <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="terminal doc" data-page="record">
   <header class="tbar">
@@ -27,6 +28,14 @@
         <span class="figure" id="sign-figure">…</span>
         <figcaption id="sign-caption">of pools under 1 hour old when flagged had their liquidity pulled</figcaption>
       </figure>
+    </section>
+
+    <section class="container finding reveal" id="finding" aria-labelledby="finding-title">
+      <div class="sec-head"><h2 id="finding-title">Pool age told more than buyers</h2><p id="finding-note">Share of flagged pools whose liquidity was pulled. Each square is 1% of the pools in that group.</p></div>
+      <div class="grids">
+        <figure class="grid-fig"><div class="dots" id="dots-new" role="img"></div><figcaption id="cap-new"></figcaption></figure>
+        <figure class="grid-fig"><div class="dots" id="dots-old" role="img"></div><figcaption id="cap-old"></figcaption></figure>
+      </div>
     </section>
 
     <section class="container record" id="record" aria-labelledby="record-title">

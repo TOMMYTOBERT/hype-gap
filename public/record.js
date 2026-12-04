@@ -4,7 +4,7 @@ const HORIZONS = ['1h', '6h', '24h'];
 const MIN_N = 20;   // a group needs this many re-priced pools before the headline compares medians
 const stat = (track, g, h) => track[g]?.horizons?.[h];
 const range = s => s.n >= 6 ? `95% range ${pct(s.lo)} to ${pct(s.hi)}` : 'range needs 6+ pools';
-let board = null;
+let board = null, drawn = false;  // drawn: animate counts and bars on the first render only
 
 function pickHorizon(track) {
   for (const h of ['24h', '6h', '1h'])
@@ -75,7 +75,7 @@ function renderChart(track) {
       if (!s) return label + `<text x="${zero + 6}" y="${cy + 4}">not yet</text>`;
       const v = s.medianPct, x0 = Math.min(zero, x(v)), w = Math.max(1, Math.abs(x(v) - zero));
       const tipText = `${GROUPS[g]}, after ${h}|Median ${pct(v)}|${range(s)}|${Math.round(s.upShare * 100)}% went up, ${Math.round(s.fell50 * 100)}% fell by half|n = ${s.n} pools`;
-      return label + `<rect x="${x0}" y="${cy - BAR / 2}" width="${w}" height="${BAR}" fill="${g === 'trendingTop50' ? 'var(--color-muted)' : 'var(--color-ink)'}"/>` +
+      return label + `<rect class="${drawn ? '' : 'grow'}" style="transform-origin: ${v >= 0 ? 'left' : 'right'} center" x="${x0}" y="${cy - BAR / 2}" width="${w}" height="${BAR}" fill="${g === 'trendingTop50' ? 'var(--color-muted)' : 'var(--color-ink)'}"/>` +
         `<text class="val" x="${v >= 0 ? x(v) + 6 : x(v) - 6}" y="${cy + 4}" text-anchor="${v >= 0 ? 'start' : 'end'}">${pct(v)}</text>` +
         `<rect class="hit" x="${LABEL}" y="${cy - ROW / 2}" width="${W - LABEL}" height="${ROW}" data-tip="${esc(tipText)}"/>`;
     }).join('');
@@ -134,11 +134,13 @@ async function load() {
     if (!r.ok || !b.groups) throw new Error(b.error || 'no data yet');
     board = b;
     const h = renderTop(b);
+    renderAgeGrids(b.ageSplit);
     renderStats(b, h);
     renderAge(b, h || [...HORIZONS].reverse().find(x => b.ageSplit?.[x]) || '1h');
     renderChart(b.track || {});
     renderProofs(b.proofs);
     renderCalls(b.calls);
+    if (!drawn) { countWhenIn($('sign-figure')); document.querySelectorAll('.stat .value').forEach(countWhenIn); drawn = true; }
   } catch (e) { $('headline').textContent = `The track record could not be loaded (${e.message}). It retries every minute.`; }
   setTimeout(load, 60e3);
 }

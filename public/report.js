@@ -1,10 +1,4 @@
 // Daily report page: reads reports/index.json and reports/<date>.json written by the collector.
-const GROUPS = { crowd: 'Real crowd', fewBuyers: 'Few buyers', automated: 'Looks automated', radar: 'Rising, not trending', trendingTop50: 'Trending top 50' };
-const LINE = { crowd: 'crowd', fewBuyers: 'few', automated: 'auto', radar: 'radar', trendingTop50: 'base' };
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const pct = v => v == null || !isFinite(v) ? '…' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(Math.abs(v) < 10 ? 1 : 0)}%`;
-const sq = g => `<i class="sq ${g}" aria-hidden="true"></i>`;
 const day = d => new Date(d + 'T00:00:00Z').toUTCString().slice(5, 16);
 const cls = v => v > 0 ? 'good' : v < 0 ? 'bad' : '';
 
@@ -20,6 +14,8 @@ async function load() {
   $('title').textContent = `${day(d)}${r.final ? '' : ', so far'}`;
   $('text').textContent = r.text || 'Not enough data for this day yet.';
   $('share').textContent = r.top50Share != null ? `${Math.round(r.top50Share * 100)}%` : '…';
+  countWhenIn($('share'));
+  renderAgeGrids(r.ages);
   $('share-caption').textContent = `of the top 50 trending pools had fewer than 75 buyers or looked automated, averaged over ${r.scans} scan${r.scans === 1 ? '' : 's'}`;
 
   const H = ['1h', '6h', '24h'];

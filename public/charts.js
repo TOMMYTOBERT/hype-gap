@@ -18,7 +18,7 @@ window.lineChart = function (el, { series, yFmt = v => v, invert = false, height
   const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map(s => s.label).join(', '))} over time">
     ${ticks.map(v => `<line class="gridline" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${esc(yFmt(v))}</text>`).join('')}
     <text x="${L}" y="${H - 6}">${esc(hh(t0))}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">${esc(hh(t1))}</text>
-    ${series.map(s => `<path d="${path(s.values)}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}
+    ${series.map(s => `<path class="line" pathLength="1" d="${path(s.values)}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}
     ${series.map(s => { const p = s.values.at(-1); return p ? `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="4" fill="${s.color}" stroke="var(--color-paper-3)" stroke-width="2"/>` : ''; }).join('')}
     <line class="cross" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--color-muted)" stroke-width="1" visibility="hidden"/>
     <rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/>

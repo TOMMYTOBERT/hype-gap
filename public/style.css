@@ -258,10 +258,42 @@ code { font-family: var(--font-mono); font-size: 0.92em; }
 .pulse { position: absolute; inset: 0; background: linear-gradient(90deg, transparent 70%, var(--color-accent) 92%, var(--color-accent-2)); transform: translateX(-100%); animation: run 3.2s linear infinite; }
 @keyframes run { to { transform: translateX(100%); } }
 .pipe { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-md); position: relative; }
-.step { display: grid; align-content: start; gap: var(--space-sm); padding: var(--space-lg) var(--space-md) var(--space-md); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); border-top: var(--rule-bar) solid var(--color-ink-rule); margin-top: var(--space-md); animation: rise 600ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i) * 140ms); transition: border-color var(--dur-short) ease, transform var(--dur-short) ease; }
+.step { display: grid; align-content: start; gap: var(--space-sm); padding: var(--space-lg) var(--space-md) var(--space-md); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); border-top: var(--rule-bar) solid var(--color-ink-rule); margin-top: var(--space-md); transition: border-color var(--dur-short) ease, transform var(--dur-short) ease; }
 .step:hover { border-top-color: var(--color-accent-2); transform: translateY(-3px); }
 .step.last { border-top-color: var(--color-accent); }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+/* reveal on scroll: visible without scripting; with it, hidden until in view, then rises (staggered by --i) */
+.js .reveal:not(.in) { opacity: 0; }
+.reveal.in { animation: rise 600ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 140ms); }
+/* the proof seal: fingerprint settles, then the block lands */
+.seal { display: flex; gap: var(--space-sm); align-items: flex-start; padding: var(--space-sm); background: var(--color-paper); border: var(--rule-hair) solid var(--color-rule); }
+.hash { flex: 1; min-width: 0; font-size: var(--text-xs); line-height: 1.5; color: var(--color-muted); word-break: break-all; min-height: 3em; }
+.hash.locked { color: var(--color-accent); }
+.blk { flex: none; width: var(--space-lg); height: var(--space-lg); border: var(--rule-bar) solid var(--color-rule); opacity: 0.3; }
+.seal.landed .blk { opacity: 1; border-color: var(--color-accent); background: var(--color-accent); animation: land 500ms cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes land { from { transform: translateY(-24px) scale(.6); opacity: 0; } }
+.seal-note { font-size: var(--text-xs); color: var(--color-muted); min-height: 3em; }
+/* the finding: two grids of 100 squares */
+.finding { padding-top: var(--space-lg); }
+.grids { display: grid; grid-template-columns: repeat(2, minmax(0, 360px)); gap: var(--space-xl) var(--space-3xl); }
+.grid-fig { margin: 0; display: grid; gap: var(--space-sm); align-content: start; }
+.dots { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--space-2xs); max-width: 360px; }
+.dots i { aspect-ratio: 1; background: var(--color-paper-3); }
+.dots i.on { background: var(--color-error); }
+.js .finding:not(.in) .dots i.on { background: var(--color-paper-3); }
+.finding.in .dots i.on { animation: pop 260ms ease-out both; animation-delay: calc(400ms + var(--k) * 14ms); }
+@keyframes pop { from { background: var(--color-paper-3); transform: scale(.4); } }
+.grid-fig figcaption { font-size: var(--text-sm); color: var(--color-ink-2); max-width: 44ch; }
+.grid-fig figcaption b.bad { font-size: var(--text-xl); }
+.grid-fig figcaption span { color: var(--color-muted); }
+/* doc-page motion: bars grow from zero, chart lines draw, the strip fills left to right */
+.reveal.in rect.grow { transform-box: fill-box; animation: grow 800ms cubic-bezier(.2,.7,.2,1) both; animation-delay: 200ms; }
+@keyframes grow { from { transform: scaleX(0); } }
+.doc .reveal.in path.line { stroke-dasharray: 1; animation: draw 1600ms ease-out both; animation-delay: 200ms; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.doc .reveal.in #strip rect { animation: pop 260ms ease-out both; animation-delay: calc(200ms + var(--k) * 8ms); }
+.report-grids { padding-top: 0; }
+@media (max-width: 40rem) { .grids { grid-template-columns: minmax(0, 1fr); } }
 .step-n { font-size: var(--text-xs); color: var(--color-muted); }
 .step .mh { margin: 0; font-size: var(--text-lg); }
 .step-fig { display: grid; gap: var(--space-2xs); padding-block: var(--space-sm); border-block: var(--rule-hair) solid var(--color-rule); }

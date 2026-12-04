@@ -48,7 +48,7 @@ async function loadPool(addr) {
 
   renderFacts(h, addr);
   const last = P.at(-1), first = P[0];
-  fill('now-buyers', el => { el.textContent = num(last[2]); });
+  fill('now-buyers', el => { el.textContent = num(last[2]); if (document.body.dataset.page === 'pool') countWhenIn(el); });
   fill('now-caption', el => { el.textContent = `buyers and ${num(last[3])} sellers in the hour before our last scan`; });
   const counts = {};
   for (const p of P) if (p[4]) counts[p[4]] = (counts[p[4]] || 0) + 1;
@@ -68,7 +68,7 @@ async function loadPool(addr) {
   const summary = Object.keys(counts).length ? Object.entries(counts).map(([g, n]) => `${GROUPS[g]} in ${n} scans`).join(', ') : 'in no group';
   fill('strip', el => {
     el.innerHTML = `<svg viewBox="0 0 ${W} 24" preserveAspectRatio="none" style="width:100%;height:24px" role="img" aria-label="Group per scan: ${esc(summary)}, out of ${P.length} scans">` +
-      P.map((p, i) => `<rect x="${i * cell}" y="0" width="${Math.max(cell - 2, 1)}" height="24" fill="${color(p[4])}" data-tip="${esc(new Date(p[0]).toUTCString().slice(5, 22))} UTC|${esc(p[4] ? GROUPS[p[4]] : 'No group')}|${p[2]} buyers, ${p[3]} sellers${p[1] ? ', #' + p[1] : ''}"/>`).join('') + '</svg>';
+      P.map((p, i) => `<rect style="--k:${i}" x="${i * cell}" y="0" width="${Math.max(cell - 2, 1)}" height="24" fill="${color(p[4])}" data-tip="${esc(new Date(p[0]).toUTCString().slice(5, 22))} UTC|${esc(p[4] ? GROUPS[p[4]] : 'No group')}|${p[2]} buyers, ${p[3]} sellers${p[1] ? ', #' + p[1] : ''}"/>`).join('') + '</svg>';
   });
   fill('strip-legend', el => {
     el.innerHTML = Object.entries(GROUPS).filter(([g]) => g !== 'trendingTop50').map(([g, l]) => `<span>${sq(g)}${l}</span>`).join('') + `<span><i class="sq none" aria-hidden="true"></i>No group</span>`;
