@@ -1,0 +1,74 @@
+name: Collect and publish
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'   # GitHub may start scheduled runs a few minutes late
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write   # push the data branch
+  pages: write
+  id-token: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Load stored data (latest board + track record)
+        run: git clone --depth 1 --branch data "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data || mkdir -p data
+
+      - name: Run one cycle
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          SOLANA_SECRET_KEY: ${{ secrets.SOLANA_SECRET_KEY }}
+          SOLANA_CLUSTER: ${{ vars.SOLANA_CLUSTER || 'mainnet-beta' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ vars.TELEGRAM_CHAT_ID }}
+          SITE_URL: ${{ vars.SITE_URL || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
+          DATA_DIR: data
+          SNAPSHOTS: '0'
+        run: node scripts/collect.mjs
+
+      - name: Save data (single commit, replaced each run)
+        working-directory: data
+        run: |
+          rm -rf .git
+          git init -q -b data
+          git config user.name "hype-gap-bot"
+          git config user.email "hype-gap-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "data $(date -u +%FT%TZ)"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data
+
+      - name: Build site
+        run: |
+          mkdir -p _site
+          cp -r public/. _site/
+          cp data/board.json _site/board.json
+          cp -r data/pools _site/pools
+          cp data/ledger.jsonl _site/ledger.jsonl
+          [ -f data/proofs.json ] && cp data/proofs.json _site/proofs.json || echo '[]' > _site/proofs.json
+          [ -d data/reports ] && cp -r data/reports _site/reports || true
+          [ -f data/feed.xml ] && cp data/feed.xml _site/feed.xml || true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
