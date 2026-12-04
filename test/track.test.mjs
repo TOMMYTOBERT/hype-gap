@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addEvents, due, fill, summary, ageSplit, markPulls, pullTimes, watchPulls } from '../src/track.mjs';
+import { addEvents, due, fill, summary, ageSplit, markPulls, pullTimes, tokenIndex, watchPulls } from '../src/track.mjs';
 
 const H = 3600e3;
 test('events are logged once per 24h, filled at checkpoints, summarised', () => {
@@ -72,4 +72,17 @@ test('time to pull: first scan under $1k within 2h of a flag, median minutes', (
   assert.equal(ev[0].pulledAt, t + 10 * m);
   assert.equal(ev[2].pulledAt, undefined);
   assert.deepEqual(pullTimes(ev), { watched: 3, pulled: 2, afterFlagMin: 20, afterBirthMin: 50 });
+});
+
+test('tokenIndex: one entry per mint, latest pool, pulled if any flag lost its liquidity', () => {
+  const t = Date.parse('2026-12-05T00:00Z'), H = 3600e3;
+  const ev = [
+    { group: 'crowd', address: 'P1', token: 'M', name: 'X / SOL', t, born: t - 600e3, price: 2, at: { '1h': 1 } },
+    { group: 'automated', address: 'P2', token: 'M', name: 'X / SOL', t: t + H, price: 1, at: { '1h': 0 } },
+    { group: 'fewBuyers', address: 'P3', token: 'N', name: 'Y / SOL', t: t - 8 * 864e5, price: 1, at: {} },  // older than 7 days
+    { group: 'radar', address: 'P4', name: 'no mint', t, price: 1, at: {} },
+  ];
+  const idx = tokenIndex(ev, t + 2 * H);
+  assert.deepEqual(Object.keys(idx), ['M']);
+  assert.deepEqual(idx.M, { a: 'P2', n: 'X / SOL', g: 'automated', t, last: t + H, b: t - 600e3, pulled: true, h: '1h', pct: -50 });
 });

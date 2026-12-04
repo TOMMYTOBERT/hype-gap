@@ -203,7 +203,20 @@ function renderCalls(calls = []) {
 }
 
 // ---------- proof on Solana ----------
-const RPC = { devnet: 'https://api.devnet.solana.com', 'mainnet-beta': 'https://api.mainnet-beta.solana.com' };
+// Solana's own public RPC refuses requests from web pages, so the browser reads mainnet through
+// PublicNode's free public RPC first and falls back to Solana's.
+const RPC = { devnet: ['https://api.devnet.solana.com'], 'mainnet-beta': ['https://solana-rpc.publicnode.com', 'https://api.mainnet-beta.solana.com'] };
+async function rpc(method, params, cluster = 'mainnet-beta') {
+  let last;
+  for (const url of RPC[cluster]) {
+    try {
+      const r = await (await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })).json();
+      if (!r.error) return r.result;
+      last = new Error(r.error.message);
+    } catch (e) { last = e; }
+  }
+  throw last;
+}
 const explorer = p => `https://solscan.io/tx/${p.signature}${p.cluster === 'devnet' ? '?cluster=devnet' : ''}`;
 function renderProofs(proofs = []) {
   const last = proofs.at(-1);
@@ -220,12 +233,14 @@ async function verifyLatest() {
   try {
     const buf = (await (await fetch('ledger.jsonl', { cache: 'no-store' })).arrayBuffer()).slice(0, p.bytes);
     const local = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(b => b.toString(16).padStart(2, '0')).join('');
-    const r = await (await fetch(RPC[p.cluster], { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getTransaction', params: [p.signature, { encoding: 'json', commitment: 'confirmed', maxSupportedTransactionVersion: 0 }] }) })).json();
+    const r = { result: await rpc('getTransaction', [p.signature, { encoding: 'json', commitment: 'confirmed', maxSupportedTransactionVersion: 0 }], p.cluster) };
     const memo = (r.result?.meta?.logMessages || []).find(l => l.includes('hypegap:v1')) || '';
     const chain = memo.match(/sha256=([0-9a-f]{64})/)?.[1];
     if (!chain) out.textContent = 'Could not read the memo from Solana right now. Try again, or open the transaction link.';
-    else if (chain === local && buf.byteLength === p.bytes) out.textContent = `Match. The log’s first ${p.bytes.toLocaleString('en-US')} bytes hash to ${local.slice(0, 16)}…, the same as the memo on Solana.`;
+    else if (chain === local && buf.byteLength === p.bytes) {
+      const t = r.result, when = t.blockTime ? new Date(t.blockTime * 1000).toUTCString().slice(5, 25) + ' UTC' : null;
+      out.textContent = `Match. The log’s first ${p.bytes.toLocaleString('en-US')} bytes hash to ${local.slice(0, 16)}…, the same as the memo on Solana: slot ${t.slot.toLocaleString('en-US')}${when ? `, ${when}` : ''}, fee ${(t.meta.fee / 1e9).toFixed(6)} SOL.`;
+    }
     else out.textContent = `No match: the log hashes to ${local.slice(0, 16)}…, the chain says ${chain.slice(0, 16)}….`;
   } catch (e) { out.textContent = `Check failed: ${e.message}`; }
 }

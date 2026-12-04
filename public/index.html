@@ -17,6 +17,7 @@
       <a class="wordmark" href="./">Hype Gap</a>
       <nav aria-label="Sections">
         <a href="#board">Board</a>
+        <a href="#wallet">Your wallet</a>
         <a href="#record">Track record</a>
         <a href="#calls">Graded</a>
         <a href="#proof">Proof</a>
@@ -65,6 +66,24 @@
           </table>
         </div>
         <p class="board-foot" id="results" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="container wallet" id="wallet" aria-labelledby="wallet-title">
+      <div class="sec-head">
+        <h2 id="wallet-title">Check your wallet</h2>
+        <p>See which of your tokens Hype Gap flagged in the last 24 hours, and whether their liquidity was pulled. Only your public address is read, straight from Solana; nothing is signed or stored.</p>
+      </div>
+      <div class="proof-grid">
+        <form class="plate proof-plate" id="wallet-form">
+          <button type="button" class="btn" id="wallet-connect">Connect wallet</button>
+          <label class="find" for="wallet-addr">or paste any Solana address
+            <input id="wallet-addr" name="address" autocomplete="off" spellcheck="false" placeholder="Wallet address">
+          </label>
+          <button type="submit" class="btn ghost">Check this address</button>
+          <p class="proof-result" id="wallet-status" aria-live="polite"></p>
+        </form>
+        <div class="table-scroll"><table class="calls-table" id="wallet-table" hidden></table></div>
       </div>
     </section>
 
@@ -127,5 +146,7 @@
     <p><a href="board.json">Download the data (JSON)</a> <a href="report.html">Daily report</a> <a href="feed.xml">RSS feed</a></p>
   </footer>
   <script src="app.js"></script>
+  <script src="ata.js"></script>
+  <script src="wallet.js"></script>
 </body>
 </html>

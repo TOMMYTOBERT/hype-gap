@@ -27,7 +27,8 @@ Then it does what a screener cannot:
 2. **Called, then graded, on Solana.** Each flag is appended to a public log (`ledger.jsonl`). Every 30 minutes the SHA-256 of that log goes into a memo transaction on Solana mainnet, so every flag is public before its first 1h checkpoint. The page lists graded flags next to the transaction that covers each one, and a button downloads the log, hashes it in the browser, reads the memo from the chain and shows whether they match.
 3. **History per pool.** Click any pool for 48 hours of its group, buyers vs sellers, trending rank and price, plus what is behind the numbers: when the pool was created, the real-money wallets, holder count and 24h holder growth, top-10 share and launchpad status.
 4. **Daily report and RSS.** `report.html` writes up each UTC day in one paragraph (share of the top 50 with few buyers or automated trading, medians 1h / 6h / 24h later, biggest gains and losses, the proof covering it), with a permanent link per day and an RSS feed (`feed.xml`).
-5. **Alerts** (optional). A Telegram channel gets the pools that just entered a group, in plain language.
+5. **Check your wallet.** Connect Phantom, Solflare or Backpack (read-only: only the public address, nothing is signed), or paste any address, and see which of its tokens were flagged in the last 24 hours and whether their liquidity was pulled. Works on the static site: the page derives the wallet's token account for each flagged token and reads those accounts from a public Solana RPC. A link with `?w=<address>` shares a result.
+6. **Alerts** (optional). A Telegram channel gets the pools that just entered a group, in plain language.
 
 | Pool history | Track record |
 |---|---|
@@ -40,7 +41,7 @@ Requires **Node.js 20.6+**. No npm dependencies.
 ```bash
 git clone <this repo> && cd <this repo>
 cp .env.example .env        # add your CoinGecko Pro API key
-npm test                    # 17 tests
+npm test                    # 21 tests
 npm start                   # http://127.0.0.1:3000, first scan takes ~20 seconds
 ```
 
@@ -84,7 +85,9 @@ Per pool: last-hour `buys`, `sells`, `buyers`, `sellers`, `volume_usd`, `reserve
 
 - **Onchain data:** every pool, trade count and buyer count is Solana DEX activity (PumpSwap, Raydium, Meteora, Orca and more).
 - **A Solana program call every 30 minutes:** the collector signs a transaction to the SPL Memo program (`MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr`) holding `hypegap:v1 ledger sha256=<hash> lines=<n> bytes=<b>`. Built without dependencies: ed25519 from `node:crypto`, the transaction serialised by hand (`src/solana.mjs`), tested in `test/solana.test.mjs`.
-- **Verification in the browser:** the page reads the transaction back over Solana JSON-RPC (`getTransaction`) and compares the memo with a SHA-256 of the downloaded log.
+- **Verification in the browser:** the page reads the transaction back over Solana JSON-RPC (`getTransaction`) and compares the memo with a SHA-256 of the downloaded log, then shows the slot, block time and fee.
+- **Wallet check in the browser:** connect a wallet (read-only) or paste an address. The page derives the associated token account for each flagged token (ed25519 program-address derivation in `public/ata.js`, tested against real mainnet accounts) and reads them with `getMultipleAccounts`. The collector records each mint's token program (SPL Token or Token-2022) server-side, so one account per token is enough.
+- **RPC note:** Solana's own public RPC refuses requests from web pages, so the browser uses PublicNode's free public RPC (`solana-rpc.publicnode.com`) and falls back to Solana's.
 - Proof wallet: [`6JZaPC8mPQWStmguC4FfoegoF6MphpfDE119Q19aqoY7`](https://solscan.io/account/6JZaPC8mPQWStmguC4FfoegoF6MphpfDE119Q19aqoY7). First proof: [`2EZrtC1N…LUpw`](https://solscan.io/tx/2EZrtC1NpZ2FyvnkpE5Eb5tWnawqvN2PyoT8sgmF4MUXBfaAG6sbnejvFjZ4D5LpWSY8ErYT3td6fBpGAMRoLUpw).
 
 ### Verify a proof yourself
@@ -117,6 +120,7 @@ GeckoTerminal / CoinGecko API ──► src/collector.mjs (every scan)
 - "Looks automated" is a pattern in the numbers, not proof of wash trading. Buyer counts include bots and bundled wallets.
 - Thin pools can jump on one trade; the track record uses medians so one pool cannot swing a group.
 - The track record counts flags from 4 Dec 2026 10:22 UTC, when the wallet check went live; earlier flags stay in the ledger but not in the medians. Groups with fewer than 20 priced pools are marked too few to compare.
+- The wallet check only sees tokens held in a wallet's associated token accounts (where wallets keep them by default), and only tokens flagged in the last 24 hours.
 - Liquidity pulls are timed to the scan interval (5 minutes locally, 10 hosted) and watched for 2 hours after a flag.
 - The wallet check looks at the last 300 trades over $10, which can be minutes on a busy pool; the thresholds come from one day of samples.
 - Not financial advice.

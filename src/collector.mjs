@@ -2,9 +2,10 @@
 import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { cg, mapLimit } from './cg.mjs';
+import { mintPrograms } from './solana.mjs';
 import { classify, metrics, RULES } from './classify.mjs';
 import { applyWallets, tradesPath, walletStats } from './wallets.mjs';
-import { addEvents, ageSplit, due, fill, markPulls, pullTimes, summary, watchPulls, RULES_SINCE } from './track.mjs';
+import { addEvents, ageSplit, due, fill, markPulls, pullTimes, summary, tokenIndex, watchPulls, RULES_SINCE } from './track.mjs';
 import { historyPoints, appendHistory } from './history.mjs';
 import { appendLedger, maybeProve } from './proof.mjs';
 import { sendAlerts } from './alerts.mjs';
@@ -106,6 +107,16 @@ export async function runCycle() {
   }
 
   fill(events, now, prices);
+
+  // flags logged before the token mint was stored: look it up (it never changes), a few batches per scan
+  const noToken = [...new Set(events.filter(e => !e.token && now - e.t < 7 * 864e5).map(e => e.address))].slice(0, 90);
+  const mintOf = new Map();
+  for (const p of [...trending, ...universe]) { const m = metrics(p); if (m.token) mintOf.set(m.address, m.token); }
+  const needMint = noToken.filter(a => !mintOf.has(a)), mintBatches = [];
+  for (let i = 0; i < needMint.length; i += 30) mintBatches.push(needMint.slice(i, i + 30));
+  for (const r of await mapLimit(mintBatches, 3, b => cg(`/onchain/networks/solana/pools/multi/${b.join(',')}`).catch(() => ({ data: [] }))))
+    for (const p of r.data || []) { const m = metrics(p); if (m.token) mintOf.set(m.address, m.token); }
+  for (const e of events) if (!e.token && mintOf.has(e.address)) e.token = mintOf.get(e.address);
   markPulls(events, now, liqs, RULES.minLiq);
   const ledgerFile = join(DATA, 'ledger.jsonl');
   // first run with a ledger: seed it with every flag logged so far, in order
@@ -146,10 +157,21 @@ export async function runCycle() {
     h.token = g?.token ? { address: g.token, ...tokenCache[g.token] } : readJson(f, null)?.token;
     h.wallets = walletCache[address] || null;
     h.born ??= g?.born ?? null;
+    h.priceSol = g?.priceSol ?? h.priceSol ?? null;
     writeJson(f, h);
   }
+  // token index for the wallet check on the page: last 24h of flags, plus each mint's token program
+  const index = tokenIndex(events, now, 1), mintCache = readJson(join(DATA, 'mints.json'), {});
+  const unknown = Object.keys(index).filter(m => !mintCache[m]).slice(0, 3000);
+  if (unknown.length) {
+    try { Object.assign(mintCache, await mintPrograms(unknown)); } catch (e) { console.error('mint programs', e.message); }
+  }
+  for (const m of Object.keys(mintCache)) if (!index[m]) delete mintCache[m];
+  for (const [m, x] of Object.entries(index)) if (mintCache[m]) x.p = mintCache[m];
+  writeJson(join(DATA, 'mints.json'), mintCache);
+  writeJson(join(POOLS, '_tokens.json'), index);
   for (const f of readdirSync(POOLS)) {
-    if (!f.endsWith('.json') || points.has(f.slice(0, -5))) continue;
+    if (!f.endsWith('.json') || f.startsWith('_') || points.has(f.slice(0, -5))) continue;
     const h = readJson(join(POOLS, f), null);
     if (!h || now - h.points.at(-1)[0] > 48 * 3600e3) rmSync(join(POOLS, f), { force: true });
   }

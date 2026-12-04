@@ -22,7 +22,7 @@ export function addEvents(events, groups, now) {
       const k = group + ':' + it.address;
       if (!(it.priceUsd > 0) || (last.has(k) && now - last.get(k) < REFLAG_AFTER)) continue;
       events.push({ group, address: it.address, name: it.name, t: now, price: it.priceUsd, at: {},
-        ...(it.born ? { born: it.born } : {}), ...(it.locked != null ? { locked: it.locked } : {}) });
+        ...(it.born ? { born: it.born } : {}), ...(it.locked != null ? { locked: it.locked } : {}), ...(it.token ? { token: it.token } : {}) });
       last.set(k, now);
       added++;
     }
@@ -142,4 +142,23 @@ export function pullTimes(events) {
   }
   const med = xs => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b); return median(s); };
   return { watched, pulled: flag.length, afterFlagMin: med(flag), afterBirthMin: med(born) };
+}
+
+// Token index for the wallet check: every token whose pool was flagged in the last `days` days, keyed by
+// mint. Keeps the most recently flagged pool, whether any flag of that pool saw its liquidity pulled,
+// and the latest checkpoint of its first flag in the window.
+export function tokenIndex(events, now, days = 7) {
+  const out = {};
+  for (const e of events) {
+    if (!e.token || now - e.t > days * 864e5) continue;
+    const x = (out[e.token] ??= { a: e.address, n: e.name, g: e.group, t: e.t, last: e.t, b: e.born ?? null, pulled: false, h: null, pct: null });
+    if (e.t >= x.last) Object.assign(x, { a: e.address, n: e.name, g: e.group, last: e.t, b: e.born ?? x.b });
+    if (e.pulledAt != null || Object.values(e.at).some(v => v === 0)) x.pulled = true;
+    if (e.t <= x.t) {
+      x.t = e.t;
+      const h = ['24h', '6h', '1h'].find(k => e.at[k] != null);
+      if (h) { x.h = h; x.pct = Math.round((e.at[h] / e.price - 1) * 1000) / 10; }
+    }
+  }
+  return out;
 }

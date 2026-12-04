@@ -44,7 +44,7 @@ createServer(async (req, res) => {
       return res.end(body);
     } catch { res.writeHead(404); return res.end(); }
   }
-  const pool = url.pathname.match(/^\/pools\/([1-9A-HJ-NP-Za-km-z]{32,44})\.json$/); // base58 Solana address only
+  const pool = url.pathname.match(/^\/pools\/([1-9A-HJ-NP-Za-km-z]{32,44}|_tokens)\.json$/); // base58 Solana address, or the token index
   if (pool) {
     try {
       const body = await readFile(join(POOLS, pool[1] + '.json'));

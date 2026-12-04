@@ -44,6 +44,7 @@ export function metrics(pool) {
     dex: pool.relationships?.dex?.data?.id || null,
     token: pool.relationships?.base_token?.data?.id?.replace(/^solana_/, '') || null,
     priceUsd: num(a.base_token_price_usd),
+    priceSol: num(a.base_token_price_native_currency),
     born: Date.parse(a.pool_created_at) || null,  // pool creation time: under 1h old was the strongest sign of a liquidity pull
     fdv: num(a.fdv_usd),
     liq, vol, trades, buyers, sellers,

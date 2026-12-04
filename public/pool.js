@@ -27,8 +27,17 @@ function renderFacts(h) {
   if (t?.top10Pct != null) rows.push(['Top 10 holders', `${t.top10Pct.toFixed(1)}% of supply, pool and exchange accounts included`]);
   if (t?.launchpad) rows.push(['Launchpad', t.launchpad === 'graduated' ? 'Graduated from its launchpad' : t.launchpad]);
   if (t?.categories?.length) rows.push(['Categories', t.categories.join(', ')]);
-  if (!rows.length) return;
-  $('facts').innerHTML = rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+  // onchain identity: full addresses, copyable, on two explorers
+  const acct = (a, kind) => `<code class="addr">${esc(a)}</code> <button type="button" class="copy" data-copy="${esc(a)}">Copy</button> <a href="https://solscan.io/${kind}/${esc(a)}" target="_blank" rel="noopener">Solscan</a> <a href="https://explorer.solana.com/address/${esc(a)}" target="_blank" rel="noopener">Solana Explorer</a>`;
+  rows.push(['Pool account', null, acct(addr, 'account')]);
+  if (t?.address) rows.push(['Token mint', null, acct(t.address, 'token')]);
+  if (h.priceSol > 0) rows.push(['Price in SOL', `${h.priceSol.toPrecision(3)} SOL per token at our last scan`]);
+  $('facts').innerHTML = rows.map(([k, v, html]) => `<div><dt>${esc(k)}</dt><dd>${html ?? esc(v)}</dd></div>`).join('');
+  $('facts').onclick = async e => {
+    const b = e.target.closest('.copy'); if (!b) return;
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 1500);
+  };
   $('facts-sec').hidden = false;
 }
 

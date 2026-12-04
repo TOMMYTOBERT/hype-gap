@@ -91,3 +91,18 @@ export async function sendMemo({ secret, cluster = 'devnet', text, rpcUrl }) {
   await rpc(url, 'sendTransaction', [Buffer.from(tx).toString('base64'), { encoding: 'base64', preflightCommitment: 'confirmed' }]);
   return { signature, address: kp.address, cluster };
 }
+
+// Which token program owns each mint ('k' = SPL Token, 'z' = Token-2022). The browser's wallet check uses it
+// to derive one token account per mint instead of two. Server-side only: Solana's public RPC refuses web pages.
+export async function mintPrograms(mints, cluster = 'mainnet-beta') {
+  const out = {};
+  for (let i = 0; i < mints.length; i += 100) {
+    const batch = mints.slice(i, i + 100);
+    const r = await rpc(RPC[cluster], 'getMultipleAccounts', [batch, { encoding: 'base64', dataSlice: { offset: 0, length: 0 } }]);
+    r.value.forEach((acc, j) => {
+      if (acc?.owner === 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb') out[batch[j]] = 'z';
+      else if (acc?.owner === 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA') out[batch[j]] = 'k';
+    });
+  }
+  return out;
+}
