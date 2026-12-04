@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Method: Hype Gap</title>
+  <meta name="description" content="How Hype Gap scans Solana trending pools, decides each group, grades every flag and proves it on Solana.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="alternate" type="application/rss+xml" title="Hype Gap daily report" href="feed.xml">
+</head>
+<body class="terminal doc" data-page="method">
+  <header class="tbar">
+    <a class="wordmark" href="./">Hype Gap</a>
+    <nav aria-label="Pages"><a href="./">Terminal</a><a href="record.html">Track record</a><a href="report.html">Daily report</a><a href="method.html" aria-current="page">Method</a></nav>
+  </header>
+
+  <main>
+    <section class="container method page-method" id="method" aria-labelledby="method-title">
+      <div class="sec-head"><h1 id="method-title">Method</h1></div>
+      <div class="method-grid">
+        <div><h2 class="mh">What is scanned</h2><p>Every cycle: the 200 Solana pools trending on GeckoTerminal for the last hour, GeckoTerminal’s top searches, and 300 pools from its screener (busiest by 24h trades, and the biggest 1h movers with 200+ trades and $10k+ liquidity).</p></div>
+        <div><h2 class="mh">What decides a group</h2><p>Only last-hour pool data: buys, sells, distinct buyers and sellers, volume, liquidity and the 6-hour buy count. Each row says which number put it there. Pools called a real crowd or rising are then checked against their last 300 trades over $10: if 30 or fewer wallets are behind them, the buyer count is padded or the pool trades with itself, and it moves to “looks automated”. Majors, stablecoins and pools under $1k liquidity are left out.</p></div>
+        <div><h2 class="mh">How the record works</h2><p>A pool is logged once per group per 24 hours, at its price when flagged. Checkpoints are priced on the first scan after 1h, 6h and 24h, up to 2h late; a missed one is skipped, never estimated. A pool whose liquidity is under $1k at a checkpoint counts as −100%: the chart may still show a price, but nobody can sell into it. Pool age comes from GeckoTerminal’s pool creation time. Only a pool’s first flag in a group enters the medians, and the range shown is a 95% interval. The medians count flags from 4 Dec 2026 10:22 UTC, when the wallet check went live; earlier flags stay in the log.</p></div>
+        <div><h2 class="mh">Limits</h2><p>“Looks automated” is a pattern, not proof. Buyer counts include bots and bundled wallets. Thin pools can jump on one trade, so medians are used. Not financial advice.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="tooltip" id="tip" role="tooltip" hidden></div>
+  <footer class="container foot">
+    <p>Data provided by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a>. On-chain data provided by <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a>.</p>
+    <p><a href="board.json">Download the data (JSON)</a> <a href="ledger.jsonl">The flag log</a> <a href="feed.xml">RSS feed</a></p>
+  </footer>
+</body>
+</html>
