@@ -1,4 +1,4 @@
-// Hype Gap server: serves the page and /api/board. Collects every CYCLE_MINUTES.
+// Hype Gap server: serves the pages and /board.json. Collects every CYCLE_MINUTES.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
@@ -25,8 +25,8 @@ async function cycle() {
     console.error('cycle failed:', e.message);
   }
 }
-cycle();
-setInterval(cycle, CYCLE_MS);
+// the next scan starts only when this one is done, so two scans never write the same files at once
+(async function loop() { await cycle(); setTimeout(loop, CYCLE_MS); })();
 
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');

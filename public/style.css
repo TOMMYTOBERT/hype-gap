@@ -1,13 +1,13 @@
 /* Hallmark · shape: app screen (terminal) · genre: modern-minimal · theme: Wayfind (deal 3/3, seed live-analytics-dashboard-which-8c13·97eab53c·2026-12-04·r0) · redesign: terminal layout, IBM Plex Sans
  * nav: one terminal bar, wordmark, live finding ticker, three pages, wallet action · signature: the live pool list beside the selected pool, buyers in Solana green on night ink · states: loading, empty, error, full · wayfind: platform + night
- * axes: light/mono/cool · posture: committed · contrast: pass · modes: light+dark · v2.0.0 */
+ * axes: light/mono/cool · posture: committed · contrast: pass · modes: dark · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: E, chart text sizes ride the SVG viewBox; charts are drawn at the panel's own width so labels stay at 12px */
 /* Hallmark · dismissed 23 · Solana-green figures on the ink plate are Wayfind's own figure treatment, the sign is the one figure on the screen */
 /* Hallmark · dismissed 41 · accent-ink is never set on an accent fill here: no cobalt button exists on these screens */
 /* Hallmark · dismissed 41 · --band-bg equals ink by design; text on the band always uses --band-ink, never --color-ink */
 /* Hallmark · waive 11 · the same hover lift on every box of the doc pages was asked for by the user: the box being read stands out, its neighbours fall back */
-@import url("./tokens.css?v=12042148");
-@import url("./base.css?v=12042148");
+@import url("./tokens.css?v=12042300");
+@import url("./base.css?v=12042300");
 
 body { font-variant-numeric: tabular-nums; }
 h1 { font-size: min(clamp(2.4rem, 5vw, 4.25rem), 4.75rem); line-height: 0.98; max-width: 14ch; }
@@ -16,12 +16,7 @@ h3 { font-size: var(--text-md); }
 a:hover { color: var(--color-accent); }
 
 /* top bar */
-.bar { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: var(--color-paper); border-bottom: var(--rule-bar) solid var(--color-ink); }
-.bar-row { display: flex; align-items: center; gap: var(--space-lg); min-height: 56px; }
 .wordmark { font-weight: 600; font-size: var(--text-lg); letter-spacing: var(--tracking-display); text-decoration: none; }
-.bar nav { display: flex; gap: var(--space-md); font-size: var(--text-sm); font-weight: 500; }
-.bar nav a { text-decoration: none; padding: var(--space-xs) 0; }
-.bar nav a:hover { text-decoration: underline; }
 .live { margin-left: auto; font-size: var(--text-xs); font-weight: 500; color: var(--color-accent); }
 .live.stale { color: var(--color-error); }
 
@@ -116,7 +111,6 @@ td { padding: var(--space-sm) var(--space-sm) var(--space-sm) 0; vertical-align:
 
 /* proof */
 .proof, .wallet { padding-top: var(--space-2xl); }
-.wallet .find input { width: 100%; }
 .btn.ghost { background: transparent; color: var(--color-accent-2); }
 .btn.ghost:hover { background: var(--color-accent-2); color: var(--band-bg); }
 .proof-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--gap-columns); align-items: start; }
@@ -146,7 +140,6 @@ code { font-family: var(--font-mono); font-size: 0.92em; }
 
 /* pool page */
 .pool-top { padding-block: var(--space-xl); display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--gap-columns); align-items: end; }
-.back { font-size: var(--text-sm); font-weight: 500; }
 .pool-top h1 { margin-top: var(--space-md); max-width: none; }
 .pool-top .dexname { display: inline-block; font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); margin-top: var(--space-xs); }
 .links { margin-top: var(--space-md); font-size: var(--text-sm); display: flex; flex-wrap: wrap; gap: var(--space-md); }
@@ -164,7 +157,7 @@ code { font-family: var(--font-mono); font-size: 0.92em; }
 .tick a { color: var(--color-ink); }
 .tbar nav { display: flex; gap: var(--space-md); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; }
 .tbar nav a { text-decoration: none; padding: var(--space-xs) 0; }
-.tbar nav a:hover, .bar nav a[aria-current] { text-decoration: underline; }
+.tbar nav a:hover { text-decoration: underline; }
 .tbar nav a[aria-current] { color: var(--color-accent-2); }
 .btn-sm { min-height: 40px; padding: 0 var(--space-md); }
 
@@ -300,7 +293,6 @@ code { font-family: var(--font-mono); font-size: 0.92em; }
 .doc .reveal.in path.line { stroke-dasharray: 1; animation: draw 1600ms ease-out both; animation-delay: 200ms; }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .doc .reveal.in #strip rect { animation: pop 260ms ease-out both; animation-delay: calc(200ms + var(--k) * 8ms); }
-.report-grids { padding-top: 0; }
 @media (max-width: 40rem) { .grids { grid-template-columns: minmax(0, 1fr); } }
 .step-n { font-size: var(--text-xs); color: var(--color-muted); }
 .step .mh { margin: 0; font-size: var(--text-lg); }
@@ -335,7 +327,7 @@ code { font-family: var(--font-mono); font-size: 0.92em; }
   .hide-m { display: none; }
 }
 @media (max-width: 40rem) {
-  .bar nav, .tbar nav { display: none; }
+  .tbar nav { display: none; }
   .hide-s { display: none; }
   .find, .find input { width: 100%; }
   .method-grid { grid-template-columns: minmax(0, 1fr); }

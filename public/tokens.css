@@ -1,56 +1,25 @@
 :root {
-  color-scheme: light;
+  color-scheme: dark;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
   --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
   --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
-  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(95.5% 0.006 250); --color-paper-2: oklch(91% 0.009 250); --color-paper-3: oklch(99.5% 0.005 250);
-  --color-ink: oklch(16% 0.014 262); --color-ink-2: oklch(29% 0.014 262); --color-muted: oklch(47% 0.016 260);
-  --color-rule: oklch(80% 0.011 250); --color-ink-rule: oklch(34% 0.014 262);
-  --color-accent: oklch(50% 0.25 299); --color-accent-2: oklch(84.4% 0.199 157); --color-accent-ink: oklch(99.5% 0.003 250); --color-focus: oklch(50% 0.25 299);  /* Solana purple #9945FF (darkened for text contrast) and Solana green #14F195 */
   --font-display: "IBM Plex Sans", system-ui, sans-serif; --font-body: var(--font-display); --font-mono: "IBM Plex Mono", ui-monospace, monospace; --font-outlier: var(--font-body);
   --radius-card: 0; --radius-pill: 999px; --rule-hair: 1px; --rule-bar: 2px;
-  --shadow-card: 0 24px 40px -24px oklch(8% 0.01 260 / 0.6);
   --tracking-display: -0.015em; --display-weight: 600;
-}
-/* Hype Gap: each group is a "line" on the board, shown only as a small square beside its name */
-:root {
-  --line-crowd: oklch(55% 0.14 150); --line-few: oklch(60% 0.19 38); --line-auto: oklch(55% 0.18 330); --line-radar: oklch(62% 0.12 205); --line-base: var(--color-muted);
-  --color-buy: var(--color-accent); --color-sell: oklch(55% 0.19 27);
-}
-/* night colourway: Wayfind's own dark set, re-derived per token; hue never moves */
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --color-paper: oklch(15% 0.012 262); --color-paper-2: oklch(19% 0.013 262); --color-paper-3: oklch(22% 0.013 262);
-    --color-ink: oklch(96% 0.005 250); --color-ink-2: oklch(84% 0.008 250); --color-muted: oklch(70% 0.012 255);
-    --color-rule: oklch(31% 0.014 262); --color-ink-rule: oklch(34% 0.014 262);
-    --color-accent: oklch(70% 0.19 299); --color-focus: oklch(72% 0.18 299);
-    --line-crowd: oklch(66% 0.13 150); --line-few: oklch(68% 0.16 38); --line-auto: oklch(66% 0.15 330); --line-radar: oklch(72% 0.11 205);
-    --color-sell: oklch(66% 0.17 27);
-    --shadow-card: none;
-  }
-  body { font-weight: 400; }
-}
-/* the ink band (the board) stays a dark sign in both modes */
-:root { --band-bg: var(--color-ink); --band-ink: oklch(95.5% 0.006 250); --band-muted: oklch(74% 0.012 255); --band-rule: var(--color-ink-rule); }
-@media (prefers-color-scheme: dark) { :root { --band-bg: oklch(10% 0.012 262); --band-ink: oklch(96% 0.005 250); --band-muted: oklch(72% 0.012 255); --band-rule: oklch(27% 0.014 262); } }
-:root { --band-sell: oklch(72% 0.15 27); }
-@media (prefers-color-scheme: dark) { :root { --color-success: oklch(70% 0.14 150); --color-error: oklch(68% 0.17 27); } }
-/* the terminal is always the night colourway, like the board band it replaces */
-.terminal {
-  color-scheme: dark;
+
+  /* one colourway: the night set, on every page */
   --color-paper: oklch(14% 0.012 262); --color-paper-2: oklch(18% 0.013 262); --color-paper-3: oklch(22% 0.014 262);
   --color-ink: oklch(96% 0.005 250); --color-ink-2: oklch(84% 0.008 250); --color-muted: oklch(70% 0.012 255);
   --color-rule: oklch(28% 0.014 262); --color-ink-rule: oklch(34% 0.014 262);
-  --color-accent: oklch(70% 0.19 299); --color-focus: oklch(72% 0.18 299);
+  /* Solana purple #9945FF (lifted for contrast on night) and Solana green #14F195 */
+  --color-accent: oklch(70% 0.19 299); --color-accent-2: oklch(84.4% 0.199 157); --color-accent-ink: oklch(99.5% 0.003 250); --color-focus: oklch(72% 0.18 299);
   --color-error: oklch(68% 0.17 27); --color-success: oklch(74% 0.15 150);
-  --line-crowd: oklch(66% 0.13 150); --line-few: oklch(68% 0.16 38); --line-auto: oklch(66% 0.15 330); --line-radar: oklch(72% 0.11 205);
-  --color-sell: oklch(66% 0.17 27);
-  --band-bg: oklch(14% 0.012 262); --band-ink: oklch(96% 0.005 250); --band-muted: oklch(70% 0.012 255); --band-rule: oklch(28% 0.014 262);
+  /* each group is a "line", shown as a small square beside its name */
+  --line-crowd: oklch(66% 0.13 150); --line-few: oklch(68% 0.16 38); --line-auto: oklch(66% 0.15 330); --line-radar: oklch(72% 0.11 205); --line-base: var(--color-muted);
+  --color-buy: var(--color-accent); --color-sell: oklch(66% 0.17 27);
+  --band-bg: var(--color-paper); --band-ink: var(--color-ink); --band-muted: var(--color-muted); --band-rule: var(--color-rule);
   --backdrop: oklch(5% 0.01 262 / 0.7);
 }

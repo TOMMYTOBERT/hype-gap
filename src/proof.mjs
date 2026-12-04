@@ -41,3 +41,18 @@ export async function maybeProve({ ledgerFile, proofs, now, env = process.env })
     return null;
   }
 }
+
+// "Called, then graded": recent flags that have reached a checkpoint, each with the first proof
+// that covers its ledger line (line i of ledger.jsonl is events[i]), so anyone can see it was
+// committed on Solana before it was graded.
+export function gradedCalls(events, proofs, max = 60) {
+  const out = [];
+  for (let i = events.length - 1; i >= 0 && out.length < max; i--) {
+    const e = events[i];
+    if (e.group === 'trendingTop50' || e.at['1h'] == null) continue;
+    const p = proofs.find(p => p.signature && p.lines > i);
+    out.push({ line: i + 1, group: e.group, name: e.name, address: e.address, t: e.t, price: e.price, at: e.at,
+      proof: p ? { at: p.at, signature: p.signature, cluster: p.cluster } : null });
+  }
+  return out;
+}

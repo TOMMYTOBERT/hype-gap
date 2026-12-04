@@ -22,7 +22,6 @@ const num = v => Number(v).toLocaleString('en-US');
 const minsAgo = iso => Math.round((Date.now() - new Date(iso)) / 60e3);
 const sq = g => `<i class="sq ${g}" aria-hidden="true"></i>`;
 const span = m => m < 60 ? `${Math.round(m)} min` : m < 2880 ? `${Math.round(m / 60)}h` : `${Math.round(m / 1440)} days`;
-const lockNote = p => p.locked == null ? null : p.locked >= 99.5 ? 'liquidity fully locked' : p.locked < 0.5 ? 'no liquidity locked' : `${Math.round(p.locked)}% of liquidity locked`;
 
 // Solana's own public RPC refuses requests from web pages, so the browser reads mainnet through
 // PublicNode's free public RPC first and falls back to Solana's.

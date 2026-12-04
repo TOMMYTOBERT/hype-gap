@@ -7,15 +7,15 @@ import { classify, metrics, RULES } from './classify.mjs';
 import { applyWallets, tradesPath, walletStats } from './wallets.mjs';
 import { addEvents, ageSplit, due, fill, markPulls, pullTimes, summary, tokenIndex, watchPulls, RULES_SINCE } from './track.mjs';
 import { historyPoints, appendHistory } from './history.mjs';
-import { appendLedger, maybeProve } from './proof.mjs';
+import { appendLedger, gradedCalls, maybeProve } from './proof.mjs';
 import { sendAlerts } from './alerts.mjs';
 import { infoPath, chartPath, tokenFacts, holderLine } from './tokens.mjs';
 import { addScanToDay, dailyReports, rssFeed } from './report.mjs';
 
 const DATA = process.env.DATA_DIR || 'data';
 const SNAP = join(DATA, 'snapshots');
-// Full per-cycle snapshots are for local runs; the hosted collector keeps only board + events.
-const SNAPSHOTS = process.env.SNAPSHOTS !== '0';
+// Full per-cycle snapshots (about 14 MB a day at 5 minutes) only when asked for with SNAPSHOTS=1.
+const SNAPSHOTS = process.env.SNAPSHOTS === '1';
 const POOLS = join(DATA, 'pools');
 mkdirSync(SNAPSHOTS ? SNAP : DATA, { recursive: true });
 mkdirSync(POOLS, { recursive: true });
@@ -118,15 +118,9 @@ export async function runCycle() {
     for (const p of r.data || []) { const m = metrics(p); if (m.token) mintOf.set(m.address, m.token); }
   for (const e of events) if (!e.token && mintOf.has(e.address)) e.token = mintOf.get(e.address);
   markPulls(events, now, liqs, RULES.minLiq);
-  const ledgerFile = join(DATA, 'ledger.jsonl');
-  // first run with a ledger: seed it with every flag logged so far, in order
-  if (!existsSync(ledgerFile)) appendLedger(ledgerFile, events);
   const before = events.length;
   addEvents(events, { ...groups, trendingTop50: baseline }, now);
-  appendLedger(ledgerFile, events.slice(before));
-  await sendAlerts(events.slice(before).filter(e => e.group !== 'trendingTop50'));
   const proofs = readJson(join(DATA, 'proofs.json'), []);
-  if (await maybeProve({ ledgerFile, proofs, now })) writeJson(join(DATA, 'proofs.json'), proofs);
 
   const board = {
     updatedAt: new Date(now).toISOString(),
@@ -145,19 +139,18 @@ export async function runCycle() {
     ageSplit: ageSplit(events),
     pulls: pullTimes(events),
     rulesSince: new Date(RULES_SINCE).toISOString(),
-    proofs: proofs.slice(-48),
-    calls: gradedCalls(events, proofs),
   };
   // Per-pool history (last 48h) for the detail view: rank, buyers, sellers, group, price.
   const points = historyPoints(trending, groups, now);
   for (const [address, pt] of points) {
     const f = join(POOLS, address + '.json');
-    const h = appendHistory(readJson(f, null), pt, now);
+    const prev = readJson(f, null), h = appendHistory(prev, pt, now);
     const g = grouped.find(p => p.address === address);
-    h.token = g?.token ? { address: g.token, ...tokenCache[g.token] } : readJson(f, null)?.token;
-    h.wallets = walletCache[address] || null;
-    h.born ??= g?.born ?? null;
-    h.priceSol = g?.priceSol ?? h.priceSol ?? null;
+    // facts from the pool's group this scan; a pool that left its group keeps the facts it had
+    h.token = g?.token ? { address: g.token, ...tokenCache[g.token] } : prev?.token;
+    h.wallets = walletCache[address] || prev?.wallets || null;
+    h.born = g?.born ?? prev?.born ?? null;
+    h.priceSol = g?.priceSol ?? prev?.priceSol ?? null;
     writeJson(f, h);
   }
   // token index for the wallet check on the page: last 24h of flags, plus each mint's token program
@@ -176,6 +169,17 @@ export async function runCycle() {
     if (!h || now - h.points.at(-1)[0] > 48 * 3600e3) rmSync(join(POOLS, f), { force: true });
   }
 
+  // Order matters: save the flag list, then append the same flags to the public log, then prove the log
+  // on Solana. Line i of ledger.jsonl must stay events[i], and a proof must only cover a log that is saved.
+  writeJson(join(DATA, 'events.json'), events);
+  const ledgerFile = join(DATA, 'ledger.jsonl');
+  if (!existsSync(ledgerFile)) appendLedger(ledgerFile, events.slice(0, before));  // first run: seed with every earlier flag, in order
+  appendLedger(ledgerFile, events.slice(before));
+  await sendAlerts(events.slice(before).filter(e => e.group !== 'trendingTop50'));
+  if (await maybeProve({ ledgerFile, proofs, now })) writeJson(join(DATA, 'proofs.json'), proofs);
+  board.proofs = proofs.slice(-48);
+  board.calls = gradedCalls(events, proofs);
+
   // daily report pages + RSS
   const days = addScanToDay(readJson(join(DATA, 'days.json'), {}), board, now);
   writeJson(join(DATA, 'days.json'), days);
@@ -185,25 +189,9 @@ export async function runCycle() {
   writeJson(join(DATA, 'reports', 'index.json'), reports.map(r => ({ date: r.date, final: r.final, text: r.text })));
   writeFileSync(join(DATA, 'feed.xml'), rssFeed(reports, (process.env.SITE_URL || '').replace(/\/$/, '')));
 
-  writeJson(join(DATA, 'events.json'), events);
   writeJson(join(DATA, 'board.json'), board);
   if (SNAPSHOTS) writeJson(join(SNAP, board.updatedAt.replace(/[:.]/g, '-') + '.json'), { updatedAt: board.updatedAt, groups });
   return board;
-}
-
-// "Called, then graded": recent flags that have reached a checkpoint, each with the first proof
-// that covers its ledger line (line i of ledger.jsonl is events[i]), so anyone can see it was
-// committed on Solana before it was graded.
-function gradedCalls(events, proofs, max = 60) {
-  const out = [];
-  for (let i = events.length - 1; i >= 0 && out.length < max; i--) {
-    const e = events[i];
-    if (e.group === 'trendingTop50' || e.at['1h'] == null) continue;
-    const p = proofs.find(p => p.signature && p.lines > i);
-    out.push({ line: i + 1, group: e.group, name: e.name, address: e.address, t: e.t, price: e.price, at: e.at,
-      proof: p ? { at: p.at, signature: p.signature, cluster: p.cluster } : null });
-  }
-  return out;
 }
 
 export const loadBoard = () => readJson(join(DATA, 'board.json'), null);
