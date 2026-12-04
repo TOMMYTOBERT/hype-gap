@@ -49,9 +49,9 @@ async function checkWallet(owner) {
     const when = t => new Date(t).toUTCString().slice(5, 22);
     const ageAt = h => { if (!h.b) return '–'; const m = (h.t - h.b) / 6e4; return m < 60 ? `${Math.round(m)} min` : m < 2880 ? `${Math.round(m / 60)}h` : `${Math.round(m / 1440)} days`; };
     const status = h => h.pulled ? '<b class="bad">Liquidity pulled</b>' : live.has(h.a) ? 'On the board now' : 'Not on the board now';
-    table.innerHTML = '<thead><tr><th>Pool</th><th>Last group</th><th>First flagged (UTC)</th><th class="r">Pool age then</th><th class="r">Since first flag</th><th>Status</th></tr></thead><tbody>' +
-      hits.map(h => `<tr><td><a href="pool.html?a=${encodeURIComponent(h.a)}">${esc(h.n)}</a><span class="dex">mint ${esc(h.mint.slice(0, 4))}…${esc(h.mint.slice(-4))}</span></td><td><span class="grp">${sq(h.g)}${esc(GROUPS[h.g] || h.g)}</span></td>` +
-        `<td>${when(h.t)}</td><td class="r">${ageAt(h)}</td><td class="r ${h.pct > 0 ? 'good' : h.pct < 0 ? 'bad' : ''}">${h.pct == null ? '–' : `${h.pct > 0 ? '+' : ''}${h.pct}% after ${h.h}`}</td><td>${status(h)}</td></tr>`).join('') + '</tbody>';
+    table.innerHTML = '<thead><tr><th>Pool</th><th>Status</th><th class="r">Since first flag</th><th>Last group</th><th>First flagged (UTC)</th><th class="r">Pool age then</th></tr></thead><tbody>' +
+      hits.map(h => `<tr><td><a href="pool.html?a=${encodeURIComponent(h.a)}">${esc(h.n)}</a><span class="dex">mint ${esc(h.mint.slice(0, 4))}…${esc(h.mint.slice(-4))}</span></td><td>${status(h)}</td><td class="r ${h.pct > 0 ? 'good' : h.pct < 0 ? 'bad' : ''}">${h.pct == null ? '–' : `${h.pct > 0 ? '+' : ''}${h.pct}% after ${h.h}`}</td>` +
+        `<td><span class="grp">${sq(h.g)}${esc(GROUPS[h.g] || h.g)}</span></td><td>${when(h.t)}</td><td class="r">${ageAt(h)}</td></tr>`).join('') + '</tbody>';
     table.hidden = false;
   } catch (e) { out.textContent = `Could not read this address from Solana right now (${e.message}). Try again in a minute.`; }
 }
