@@ -1,0 +1,21 @@
+// Method page: fill each step with a live number from the latest scan, counting up once.
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function count(el, to) {
+  if (still) { el.textContent = num(to); return; }
+  const t0 = performance.now(), dur = 900;
+  const tick = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - (1 - k) ** 3; el.textContent = num(Math.round(to * e)); if (k < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+(async () => {
+  try {
+    const b = await (await fetch('board.json', { cache: 'no-store' })).json();
+    const sum = o => Object.values(o || {}).reduce((n, v) => n + v, 0);
+    const p = b.proofs?.at(-1);
+    count($('m-scan'), (b.scanned?.trending || 0) + (b.scanned?.screener || 0));
+    $('m-scan-unit').textContent = `pools read in the latest scan, ${Math.max(0, minsAgo(b.updatedAt))} min ago`;
+    count($('m-sort'), sum(Object.fromEntries(Object.entries(b.groups).map(([k, v]) => [k, v.length]))));
+    count($('m-grade'), Object.values(b.track || {}).reduce((n, g) => n + (g.flagged || 0), 0));
+    count($('m-prove'), b.proofs?.length || 0);
+    if (p) $('m-prove-unit').innerHTML = `proofs on Solana mainnet, the last <a href="${explorer(p)}" target="_blank" rel="noopener">${Math.max(0, minsAgo(p.at))} min ago</a>`;
+  } catch { for (const id of ['m-scan', 'm-sort', 'm-grade', 'm-prove']) $(id).textContent = '–'; }
+})();
