@@ -259,12 +259,19 @@ code { font-family: var(--font-mono); font-size: 0.92em; }
 @keyframes run { to { transform: translateX(100%); } }
 .pipe { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-md); position: relative; }
 .step { display: grid; align-content: start; gap: var(--space-sm); padding: var(--space-lg) var(--space-md) var(--space-md); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); border-top: var(--rule-bar) solid var(--color-ink-rule); margin-top: var(--space-md); transition: border-color var(--dur-short) ease, transform var(--dur-short) ease; }
-.step:hover { border-top-color: var(--color-accent-2); transform: translateY(-3px); }
+/* hover or focus a step: it lifts and lights up, the other steps fall back */
+.step { transition: transform var(--dur-short) ease, opacity var(--dur-short) ease, background-color var(--dur-short) ease, border-color var(--dur-short) ease; }
+.step:hover, .step:focus-visible { transform: translateY(-8px); background: var(--color-paper-3); border-color: var(--color-accent-2); outline: none; }
+.step.last:hover, .step.last:focus-visible { border-color: var(--color-accent); }
+.pipe:has(.step:hover) .step:not(:hover), .pipe:has(.step:focus-visible) .step:not(:focus-visible) { opacity: 0.4; }
+.step-fig b { display: inline-block; transform-origin: left bottom; transition: transform var(--dur-short) ease; }
+.step:hover .step-fig b, .step:focus-visible .step-fig b { transform: scale(1.15); }
+.step:hover .step-text, .step:focus-visible .step-text { color: var(--color-ink); }
 .step.last { border-top-color: var(--color-accent); }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
 /* reveal on scroll: visible without scripting; with it, hidden until in view, then rises (staggered by --i) */
 .js .reveal:not(.in) { opacity: 0; }
-.reveal.in { animation: rise 600ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 140ms); }
+.reveal.in { animation: rise 600ms cubic-bezier(.2,.7,.2,1) backwards; animation-delay: calc(var(--i, 0) * 140ms); }
 /* the proof seal: fingerprint settles, then the block lands */
 .seal { display: flex; gap: var(--space-sm); align-items: flex-start; padding: var(--space-sm); background: var(--color-paper); border: var(--rule-hair) solid var(--color-rule); }
 .hash { flex: 1; min-width: 0; font-size: var(--text-xs); line-height: 1.5; color: var(--color-muted); word-break: break-all; min-height: 3em; }

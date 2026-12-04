@@ -27,25 +27,25 @@
       <div class="pipe-wrap">
         <div class="rail" aria-hidden="true"><span class="pulse"></span></div>
         <ol class="pipe">
-        <li class="step reveal" style="--i:0">
+        <li class="step reveal" style="--i:0" tabindex="0">
           <span class="step-n">Step 1</span>
           <h2 class="mh">Scan</h2>
           <p class="step-fig"><b id="m-scan">…</b> <span id="m-scan-unit">pools read in the latest scan</span></p>
           <p class="step-text">Every cycle: the 200 Solana pools trending on GeckoTerminal for the last hour, GeckoTerminal’s top searches, and 300 pools from its screener (busiest by 24h trades, and the biggest 1h movers with 200+ trades and $10k+ liquidity).</p>
         </li>
-        <li class="step reveal" style="--i:1">
+        <li class="step reveal" style="--i:1" tabindex="0">
           <span class="step-n">Step 2</span>
           <h2 class="mh">Sort</h2>
           <p class="step-fig"><b id="m-sort">…</b> <span id="m-sort-unit">pools in a group right now</span></p>
           <p class="step-text">Only last-hour pool data: buys, sells, distinct buyers and sellers, volume, liquidity and the 6-hour buy count. Each row says which number put it there. Pools called a real crowd or rising are then checked against their last 300 trades over $10: if 30 or fewer wallets are behind them, the buyer count is padded or the pool trades with itself, and it moves to “looks automated”. Majors, stablecoins and pools under $1k liquidity are left out.</p>
         </li>
-        <li class="step reveal" style="--i:2">
+        <li class="step reveal" style="--i:2" tabindex="0">
           <span class="step-n">Step 3</span>
           <h2 class="mh">Grade</h2>
           <p class="step-fig"><b id="m-grade">…</b> <span id="m-grade-unit">flags logged and graded so far</span></p>
           <p class="step-text">A pool is logged once per group per 24 hours, at its price when flagged. Checkpoints are priced on the first scan after 1h, 6h and 24h, up to 2h late; a missed one is skipped, never estimated. A pool whose liquidity is under $1k at a checkpoint counts as −100%: the chart may still show a price, but nobody can sell into it. Pool age comes from GeckoTerminal’s pool creation time. Only a pool’s first flag in a group enters the medians, and the range shown is a 95% interval. The medians count flags from 4 Dec 2026 10:22 UTC, when the wallet check went live; earlier flags stay in the log.</p>
         </li>
-        <li class="step reveal last" style="--i:3">
+        <li class="step reveal last" style="--i:3" tabindex="0">
           <span class="step-n">Step 4</span>
           <h2 class="mh">Prove on Solana</h2>
           <p class="step-fig"><b id="m-prove">…</b> <span id="m-prove-unit">proofs written to Solana mainnet</span></p>
