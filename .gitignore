@@ -1,0 +1,39 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+
+# Dependencies & builds
+node_modules/
+.next/
+dist/
+build/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Local data / caches
+cache/
+data/raw/
+*.log
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
+
+# Runtime data (snapshots, track record)
+data/
+
+# Design tooling records
+.hallmark/
+
+# Research notes and reports (local)
+research_notes/
+reports/
+
+# Private planning notes (only the screenshots are public)
+CLAUDE.md
+docs/*
+!docs/screenshots/

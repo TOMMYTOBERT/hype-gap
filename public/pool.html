@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pool history: Hype Gap</title>
+  <meta name="description" content="One Solana pool over the last 48 hours: its group, its buyers and sellers, its trending rank and its price at every scan.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="container bar-row">
+      <a class="wordmark" href="./">Hype Gap</a>
+      <nav aria-label="Sections"><a href="./#board">Board</a><a href="./#record">Track record</a><a href="report.html">Daily report</a><a href="./#method">Method</a></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="pool-top">
+      <div>
+        <a class="back" href="./">Back to the board</a>
+        <h1 id="title">Loading</h1>
+        <span class="dexname" id="dex"></span>
+        <p class="lede" id="verdict"></p>
+        <p class="links" id="links"></p>
+      </div>
+      <figure class="plate sign">
+        <span class="figure" id="now-buyers">…</span>
+        <figcaption id="now-caption">buyers in the last hour</figcaption>
+      </figure>
+    </section>
+
+    <section class="pool-sec" id="facts-sec" aria-labelledby="facts-title" hidden>
+      <div class="sec-head"><h2 id="facts-title">Behind the numbers</h2><p>The wallets behind this pool’s last 300 trades over $10, and token facts from GeckoTerminal.</p></div>
+      <dl class="facts" id="facts"></dl>
+    </section>
+
+    <section class="pool-sec" aria-labelledby="strip-title">
+      <div class="sec-head"><h2 id="strip-title">Group over time</h2><p>Which group this pool was in at each scan, over the last 48 hours. Empty cells mean it was in no group.</p></div>
+      <div class="panel"><div id="strip"></div><div class="legend" id="strip-legend"></div></div>
+      <details class="table-view">
+        <summary>Show every scan as a table</summary>
+        <div class="table-scroll"><table id="scans"></table></div>
+      </details>
+    </section>
+
+    <section class="pool-sec" aria-labelledby="flow-title">
+      <div class="sec-head"><h2 id="flow-title">Buyers and sellers</h2><p>Distinct buyers and sellers in the hour before each scan.</p></div>
+      <div class="panel" id="flow"></div>
+    </section>
+
+    <div class="two">
+      <section class="pool-sec" aria-labelledby="rank-title">
+        <div class="sec-head"><h2 id="rank-title">Trending rank</h2><p>Place on GeckoTerminal’s 1h trending list.</p></div>
+        <div class="panel" id="rank"></div>
+      </section>
+      <section class="pool-sec" aria-labelledby="price-title">
+        <div class="sec-head"><h2 id="price-title">Price</h2><p>Token price in USD at each scan.</p></div>
+        <div class="panel" id="price"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="tooltip" id="tip" role="tooltip" hidden></div>
+  <footer class="container foot">
+    <p>Data provided by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a>. On-chain data provided by <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a>.</p>
+    <p><a id="raw" href="board.json">This pool’s data (JSON)</a></p>
+  </footer>
+  <script src="charts.js"></script>
+  <script src="pool.js"></script>
+</body>
+</html>

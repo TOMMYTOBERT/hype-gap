@@ -1,0 +1,12 @@
+{
+  "name": "hype-gap",
+  "version": "0.1.0",
+  "description": "Is this Solana trend real? Splits trending pools by who is actually buying.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20.6" },
+  "scripts": {
+    "start": "node --env-file=.env server.mjs",
+    "test": "node --test test/"
+  }
+}

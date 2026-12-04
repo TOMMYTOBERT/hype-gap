@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daily report: Hype Gap</title>
+  <meta name="description" content="One day of Solana trending, checked against real buyers: how much of the top 50 had few buyers or looked automated, and what happened to flagged pools 1h, 6h and 24h later.">
+  <link rel="alternate" type="application/rss+xml" title="Hype Gap daily report" href="feed.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="container bar-row">
+      <a class="wordmark" href="./">Hype Gap</a>
+      <nav aria-label="Sections"><a href="./#board">Board</a><a href="./#record">Track record</a><a href="report.html">Daily report</a><a href="./#method">Method</a></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="pool-top">
+      <div>
+        <a class="back" href="./">Back to the board</a>
+        <h1 id="title">Daily report</h1>
+        <p class="lede" id="text">Loading the report.</p>
+        <p class="links" id="days" aria-label="Other days"></p>
+      </div>
+      <figure class="plate sign">
+        <span class="figure" id="share">…</span>
+        <figcaption id="share-caption">of the top 50 trending pools had fewer than 75 buyers or looked automated</figcaption>
+      </figure>
+    </section>
+
+    <section class="pool-sec" aria-labelledby="res-title">
+      <div class="sec-head"><h2 id="res-title">What happened next</h2><p>Pools first flagged on this day, priced again 1h, 6h and 24h later. Median change with its 95% range, and the share that fell by half.</p></div>
+      <div class="table-scroll"><table class="calls-table" id="results"></table></div>
+    </section>
+
+    <div class="two">
+      <section class="pool-sec" aria-labelledby="best-title">
+        <div class="sec-head"><h2 id="best-title">Biggest 24h gains</h2><p>Among pools flagged this day.</p></div>
+        <div class="table-scroll"><table class="calls-table" id="best"></table></div>
+      </section>
+      <section class="pool-sec" aria-labelledby="worst-title">
+        <div class="sec-head"><h2 id="worst-title">Biggest 24h losses</h2><p>A pool whose liquidity vanished counts as −100%.</p></div>
+        <div class="table-scroll"><table class="calls-table" id="worst"></table></div>
+      </section>
+    </div>
+
+    <section class="pool-sec" aria-labelledby="proof-title">
+      <div class="sec-head"><h2 id="proof-title">Proof</h2><p id="proof">Every flag in this report is in the public log, fingerprinted on Solana.</p></div>
+    </section>
+  </main>
+
+  <footer class="container foot">
+    <p>Data provided by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a>. On-chain data provided by <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a>.</p>
+    <p><a id="raw" href="reports/index.json">This report’s data (JSON)</a> <a href="feed.xml">RSS feed</a></p>
+  </footer>
+  <script src="report.js"></script>
+</body>
+</html>
