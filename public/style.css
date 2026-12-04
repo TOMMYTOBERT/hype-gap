@@ -5,6 +5,7 @@
 /* Hallmark · dismissed 23 · Solana-green figures on the ink plate are Wayfind's own figure treatment, the sign is the one figure on the screen */
 /* Hallmark · dismissed 41 · accent-ink is never set on an accent fill here: no cobalt button exists on these screens */
 /* Hallmark · dismissed 41 · --band-bg equals ink by design; text on the band always uses --band-ink, never --color-ink */
+/* Hallmark · waive 11 · the same hover lift on every box of the doc pages was asked for by the user: the box being read stands out, its neighbours fall back */
 @import url("./tokens.css");
 @import url("./base.css");
 
@@ -339,3 +340,10 @@ code { font-family: var(--font-mono); font-size: 0.92em; }
   .find, .find input { width: 100%; }
   .method-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* hover on the doc pages (not the terminal): the box under the pointer lifts and lights up, its neighbours fall back */
+.doc :is(.stats > .stat, .multiples > .panel, .grids > .grid-fig, .facts > div, .two > section, .sign, .pool-sec > .panel) { position: relative; transition: transform var(--dur-short) ease, opacity var(--dur-short) ease, background-color var(--dur-short) ease, box-shadow var(--dur-short) ease; }
+.doc :is(.stats > .stat, .multiples > .panel, .grids > .grid-fig, .facts > div, .two > section, .sign, .pool-sec > .panel):hover { transform: translateY(-4px); background-color: var(--color-paper-3); box-shadow: inset 0 0 0 1px var(--color-accent-2); z-index: var(--z-raised); }
+.doc :is(.stats, .multiples, .grids, .facts, .two):has(> :hover) > :not(:hover) { opacity: 0.45; }
+.doc :is(.calls-table, .table-view table, .proof-list table) tbody tr { transition: background-color var(--dur-micro) ease; }
+.doc :is(.calls-table, .table-view table, .proof-list table) tbody tr:hover { background-color: var(--color-paper-2); }
