@@ -2,7 +2,7 @@ name: Collect and publish
 
 on:
   schedule:
-    - cron: '*/10 * * * *'   # GitHub may start scheduled runs a few minutes late
+    - cron: '*/30 * * * *'   # backup only: GitHub skips many scheduled runs, so each run also starts the next one
   workflow_dispatch:
   push:
     branches: [main]
@@ -11,6 +11,7 @@ permissions:
   contents: write   # push the data branch
   pages: write
   id-token: write
+  actions: write    # each run starts the next one
 
 concurrency:
   group: collect
@@ -23,6 +24,9 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - name: Note the start time
+        run: echo "T0=$(date +%s)" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
@@ -72,3 +76,14 @@ jobs:
 
       - id: deploy
         uses: actions/deploy-pages@v4
+
+      # The chain keeps itself going: wait until 10 minutes after this run started, then start the next one.
+      # The concurrency group holds at most one waiting run, so a scheduled run joining in does not double the pace.
+      - name: Start the next scan
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          wait=$(( 600 - ($(date +%s) - T0) ))
+          if [ "$wait" -gt 0 ]; then sleep "$wait"; fi
+          gh workflow run collect.yml --repo "${{ github.repository }}" --ref main
