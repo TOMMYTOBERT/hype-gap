@@ -4,7 +4,7 @@
 
 The trending list is where most memecoin traders look first. Hype Gap checks every trending Solana pool against who is really buying, then keeps a public, forward track record of what happened to each pool it flagged. Every flag is written to Solana before it is graded.
 
-**The finding so far:** the trending list sends traders into pools that are about to be emptied. Of 498 pools that were **under 1 hour old** when we flagged them, **373 (75%) had their liquidity pulled by the 6h check**. Of 155 older pools, 8 (5%). The pulled pools went a median **37 minutes after launch**. It holds in every group, real crowds included. *(Live numbers, 5 Dec 2026 10:32 UTC. The site always shows the current count.)*
+**The finding so far:** the trending list sends traders into pools that are about to be emptied. Of 498 pools that were **under 1 hour old** when we flagged them, **373 (75%) had their liquidity pulled by the 6h check**. Of 155 older pools, 8 (5%). The pulled pools went a median **40 minutes after launch**. It holds in every group, real crowds included. *(Live numbers, 5 Dec 2026 11:43 UTC. The site always shows the current count.)*
 
 ![The terminal: live pool list, the selected pool and its risk line](docs/screenshots/01-terminal.png)
 
@@ -23,7 +23,7 @@ Every 10 minutes it reads the 200 Solana pools trending on GeckoTerminal this ho
 
 Then it does what a screener cannot:
 
-1. **A risk line on every pool.** Each pool shows what happened to pools of the same age that we flagged before: *"Under 1 hour old. Of 498 pools we flagged at this age, 373 (75%) had their liquidity pulled by the 6h check. Those pulled went a median 37 min after launch; this one was 12 min old at our last scan."* It is a base rate from our own record, not a prediction, and it turns red for new pools.
+1. **A risk line on every pool.** Each pool shows what happened to pools of the same age that we flagged before: *"Under 1 hour old. Of 498 pools we flagged at this age, 373 (75%) had their liquidity pulled by the 6h check. Those pulled went a median 40 min after launch; this one was 27 min old at our last scan."* It is a base rate from our own record, not a prediction, and it turns red for new pools.
 2. **Forward track record** (*Track record* page). Every pool is logged at its price the moment it first enters a group, then priced again 1h, 6h and 24h later, next to the plain trending top 50 as a baseline. Each group shows its median with a 95% range, the share that went up and the share that fell by half. A pool whose liquidity is under $1k at a checkpoint counts as −100% (its last price may still show, but nobody can sell into it). Missed checkpoints are skipped, never estimated.
 3. **Called, then graded, on Solana.** Each flag is appended to a public log (`ledger.jsonl`). Every 30 minutes the SHA-256 of that log goes into a memo transaction on Solana mainnet, so every flag is public before its first checkpoint. The track record lists graded flags next to the transaction that covers each one. A button downloads the log, hashes it in the browser, reads the memo from the chain and shows whether they match.
 4. **Check your wallet.** *Connect wallet* (Phantom, Solflare or Backpack; read-only, nothing is signed) or paste any address, and see which of its tokens were flagged in the last 24 hours and whether their liquidity was pulled.
