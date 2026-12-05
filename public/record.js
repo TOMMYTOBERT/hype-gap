@@ -19,10 +19,10 @@ function renderTop(b) {
     const since = new Date(b.rulesSince || b.since).toUTCString().slice(5, 16);
     $('headline').innerHTML = `Since ${since}, ${h} after being flagged: real crowd pools moved a median ${s('crowd')}, few-buyer pools ${s('fewBuyers')}, the trending top 50 ${s('trendingTop50')}.`;
   }
-  const a = b.ageSplit?.[h || '1h'];
+  const ah = ageHorizon(b.ageSplit) || '1h', a = b.ageSplit?.[ah];
   if (a?.new.n) {
     $('sign-figure').textContent = `${Math.round(100 * a.new.pulled / a.new.n)}%`;
-    $('sign-caption').textContent = `of pools under 1 hour old when flagged had their liquidity pulled by the ${h || '1h'} check. Older pools: ${Math.round(100 * a.older.pulled / (a.older.n || 1))}%.`;
+    $('sign-caption').textContent = `of pools under 1 hour old when flagged had their liquidity pulled by the ${ah} check. Older pools: ${Math.round(100 * a.older.pulled / (a.older.n || 1))}%.`;
   }
   return h;
 }
@@ -137,7 +137,7 @@ async function load() {
     renderAgeGrids(b.ageSplit);
     ageCard = { sp: b.ageSplit, title: 'Pool age told more than buyers', scope: `Every pool flagged since ${utc(b.rulesSince || b.since)}`, stamp: `Data to ${utc(b.updatedAt)}` };
     renderStats(b, h);
-    renderAge(b, h || [...HORIZONS].reverse().find(x => b.ageSplit?.[x]) || '1h');
+    renderAge(b, ageHorizon(b.ageSplit) || '1h');
     renderChart(b.track || {});
     renderProofs(b.proofs);
     renderCalls(b.calls);

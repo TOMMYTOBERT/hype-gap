@@ -7,8 +7,8 @@
 /* Hallmark · dismissed 41 · --band-bg equals ink by design; text on the band always uses --band-ink, never --color-ink */
 /* Hallmark · waive 11 · the same hover lift on every box of the doc pages was asked for by the user: the box being read stands out, its neighbours fall back */
 /* Hallmark · waive 3 · the risk line takes the same left rule as the sign tile beside it, turning red when the base rate for the pool age is bad */
-@import url("./tokens.css?v=12042345");
-@import url("./base.css?v=12042345");
+@import url("./tokens.css?v=12051150");
+@import url("./base.css?v=12051150");
 
 body { font-variant-numeric: tabular-nums; }
 h1 { font-size: min(clamp(2.4rem, 5vw, 4.25rem), 4.75rem); line-height: 0.98; max-width: 14ch; }

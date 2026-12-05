@@ -84,8 +84,9 @@ function countUp(el) {
 }
 const countWhenIn = el => { const r = el?.closest('.reveal'); if (r) whenIn(r).then(() => countUp(el)); else if (el) countUp(el); };
 
-// the pool-age finding uses the longest checkpoint with 20+ pools on both sides
-const ageHorizon = sp => ['24h', '6h', '1h'].find(x => sp?.[x]?.new.n >= 20 && sp?.[x]?.older.n >= 20);
+// the pool-age finding uses the longest checkpoint with 100+ pools on both sides (20 let a thin 24h sample take over)
+const ageHorizon = sp => ['24h', '6h', '1h'].find(x => sp?.[x]?.new.n >= 100 && sp?.[x]?.older.n >= 100)
+  || ['24h', '6h', '1h'].find(x => sp?.[x]?.new.n >= 20 && sp?.[x]?.older.n >= 20);
 
 // what happened to pools of this age that we flagged before: a base rate from our own track record, not a prediction
 // `at` is the time of our last scan, so the age matches the rest of the page
