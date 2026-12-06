@@ -98,11 +98,11 @@ function ageRisk(born, b, at, locked) {
   const x = b.ageSplit[h], fresh = at - born < 3600e3, p = b.pulls;
   const byLock = fresh && locked != null && x.newLocked?.n >= 50 && x.newUnlocked?.n >= 50;
   const s = byLock ? x[locked >= LOCKED ? 'newLocked' : 'newUnlocked'] : x[fresh ? 'new' : 'older'], k = Math.round(100 * s.pulled / s.n);
-  const head = !fresh ? 'Over 1 hour old.' : !byLock ? 'Under 1 hour old.'
-    : locked >= LOCKED ? `Under 1 hour old, ${Math.round(locked)}% of its liquidity locked.` : `Under 1 hour old, ${Math.round(locked)}% of its liquidity locked (under ${LOCKED}%).`;
+  const lk = Math.round(locked), head = !fresh ? 'Over 1 hour old.' : !byLock ? 'Under 1 hour old.' : `Under 1 hour old, ${lk ? `${lk}% of its` : 'none of its'} liquidity locked.`;
+  const like = byLock ? `new pools we flagged with ${locked >= LOCKED ? `${LOCKED}% or more` : `under ${LOCKED}%`} of their liquidity locked` : 'pools we flagged at this age';
   const when = fresh && p?.newPulled >= 10 && p.newAfterBirthMin != null
     ? ` Those pulled went a median <b>${Math.round(p.newAfterBirthMin)} min after launch</b>; this one was ${Math.round((at - born) / 6e4)} min old at our last scan.` : '';
-  return { bad: fresh && k >= 25, html: `<b>${head}</b> Of ${num(s.n)} pools we flagged ${byLock ? 'like this' : 'at this age'}, <b>${num(s.pulled)} (${k}%)</b> had their liquidity pulled by the ${h} check.${when}` };
+  return { bad: fresh && k >= 25, html: `<b>${head}</b> Of ${num(s.n)} ${like}, <b>${num(s.pulled)} (${k}%)</b> had their liquidity pulled by the ${h} check.${when}` };
 }
 let riskBoard = null;  // the board the last risk line used, for the pool card
 function renderRisk(born, b, at, locked) {
