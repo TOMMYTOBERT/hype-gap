@@ -5,7 +5,7 @@ import { cg, mapLimit } from './cg.mjs';
 import { mintPrograms } from './solana.mjs';
 import { classify, metrics, RULES } from './classify.mjs';
 import { applyWallets, tradesPath, walletStats } from './wallets.mjs';
-import { addEvents, ageSplit, due, fill, markPulls, pullTimes, summary, tokenIndex, watchPulls, RULES_SINCE } from './track.mjs';
+import { addEvents, ageSplit, due, fill, markPulls, movedToCheck, pullTimes, summary, tokenIndex, watchPulls, RULES_SINCE } from './track.mjs';
 import { historyPoints, appendHistory } from './history.mjs';
 import { appendLedger, gradedCalls, maybeProve } from './proof.mjs';
 import { sendAlerts } from './alerts.mjs';
@@ -28,6 +28,7 @@ function writeJson(f, v) {
 
 const WALLET_TTL = 15 * 60e3, WALLET_MAX_CALLS = 40;
 const TOKEN_TTL = 6 * 3600e3, TOKEN_MAX = 20;  // 2 calls per token
+const MOVED_MAX = 60;  // token-pool lookups per scan for emptied pools (one each, the backlog clears over a few scans)
 const pages = n => Array.from({ length: n }, (_, i) => i + 1);
 const MF = '/onchain/pools/megafilter?networks=solana&reserve_in_usd_min=10000';
 
@@ -118,6 +119,13 @@ export async function runCycle() {
     for (const p of r.data || []) { const m = metrics(p); if (m.token) mintOf.set(m.address, m.token); }
   for (const e of events) if (!e.token && mintOf.has(e.address)) e.token = mintOf.get(e.address);
   markPulls(events, now, liqs, RULES.minLiq);
+  // emptied pools whose token now trades in another pool moved (graduation / migration), they were not pulled
+  const toCheck = [...movedToCheck(events, now)].slice(0, MOVED_MAX);
+  await mapLimit(toCheck, 4, async ([mint, evs]) => {
+    const r = await cg(`/onchain/networks/solana/tokens/${mint}/pools`).catch(() => null);
+    if (!r?.data) return;  // unknown stays unchecked, tried again next scan
+    for (const e of evs) e.moved = r.data.some(p => p.attributes.address !== e.address && +p.attributes.reserve_in_usd >= RULES.minLiq);
+  });
   const before = events.length;
   addEvents(events, { ...groups, trendingTop50: baseline }, now);
   const proofs = readJson(join(DATA, 'proofs.json'), []);

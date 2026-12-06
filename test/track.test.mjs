@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addEvents, due, fill, summary, ageSplit, markPulls, pullTimes, tokenIndex, watchPulls } from '../src/track.mjs';
+import { addEvents, due, fill, summary, ageSplit, markPulls, movedToCheck, pullTimes, tokenIndex, watchPulls } from '../src/track.mjs';
 
 const H = 3600e3;
 test('events are logged once per 24h, filled at checkpoints, summarised', () => {
@@ -56,6 +56,22 @@ test('ageSplit counts each pool once and splits liquidity pulls by pool age', ()
     { group: 'fewBuyers', address: 'D', t, price: 1, at: { '1h': 0 } },                          // no age: skipped
   ];
   assert.deepEqual(ageSplit(ev, 0)['1h'], { new: { n: 2, pulled: 1 }, older: { n: 1, pulled: 0 }, newLocked: { n: 1, pulled: 0 }, newUnlocked: { n: 1, pulled: 1 } });
+});
+
+test('moved pools (token trades elsewhere) are checked once and never count as pulled', () => {
+  const t = Date.parse('2026-12-05T00:00Z'), m = 60e3;
+  const ev = [
+    { group: 'crowd', address: 'A', token: 'MA', t, born: t - 10 * m, price: 1, at: { '1h': 0 } },   // emptied
+    { group: 'crowd', address: 'B', token: 'MB', t, born: t - 10 * m, price: 1, at: { '1h': 0 } },   // emptied
+    { group: 'crowd', address: 'C', token: 'MC', t, born: t - 10 * m, price: 1, at: { '1h': 1 } },   // alive: not checked
+  ];
+  assert.deepEqual([...movedToCheck(ev, t + 2 * 3600e3).keys()], ['MA', 'MB']);
+  ev[0].moved = true; ev[1].moved = false;
+  assert.equal(movedToCheck(ev, t + 2 * 3600e3).size, 0);
+  assert.deepEqual(ageSplit(ev, 0)['1h'].new, { n: 2, pulled: 1 });
+  const idx = tokenIndex(ev, t + 2 * 3600e3);
+  assert.equal(idx.MA.pulled, false);
+  assert.equal(idx.MB.pulled, true);
 });
 
 test('time to pull: first scan under $1k within 2h of a flag, median minutes', () => {

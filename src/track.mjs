@@ -74,7 +74,7 @@ export const LOCKED = 90;  // % of liquidity locked or burned
 export function ageSplit(events, since = RULES_SINCE) {
   const out = {}, seen = new Set();
   for (const e of events) {
-    if (e.t < since || e.born == null || seen.has(e.address)) continue;
+    if (e.t < since || e.born == null || e.moved || seen.has(e.address)) continue;
     seen.add(e.address);
     const k = e.t - e.born < NEW_POOL ? 'new' : 'older';
     for (const h of Object.keys(HORIZONS)) {
@@ -93,7 +93,7 @@ export function ageSplit(events, since = RULES_SINCE) {
 export function summary(events, since = RULES_SINCE) {
   const out = {}, seen = new Set();
   for (const e of events) {
-    if (e.t < since) continue;
+    if (e.t < since || e.moved) continue;
     const g = (out[e.group] ??= { flagged: 0, horizons: {} });
     g.flagged++;
     const k = e.group + ':' + e.address;
@@ -128,12 +128,23 @@ export function markPulls(events, now, liq, minLiq = 1000) {
   return n;
 }
 
+// A pool can empty because its token moved on: a launchpad graduation or a migration to a new pool.
+// That is not a pull. The collector looks up each emptied pool's token once and stores `moved`
+// (true when another pool of the token holds $1k+); moved pools are left out of every count.
+const emptied = e => e.pulledAt != null || Object.values(e.at).some(v => v === 0);
+export function movedToCheck(events, now, days = 7) {
+  const out = new Map();
+  for (const e of events)
+    if (e.moved == null && e.token && now - e.t <= days * 864e5 && emptied(e)) (out.get(e.token) ?? out.set(e.token, []).get(e.token)).push(e);
+  return out;  // mint -> emptied events not yet checked
+}
+
 // Per pool (first flag), minutes from flag to pull and from pool creation to pull.
 export function pullTimes(events) {
   const seen = new Set(), flag = [], born = [], newBorn = [];
   let watched = 0;
   for (const e of events) {
-    if (e.t < PULL_SINCE || seen.has(e.address)) continue;
+    if (e.t < PULL_SINCE || e.moved || seen.has(e.address)) continue;
     seen.add(e.address);
     watched++;
     if (e.pulledAt == null) continue;
@@ -154,7 +165,7 @@ export function tokenIndex(events, now, days = 7) {
     if (!e.token || now - e.t > days * 864e5) continue;
     const x = (out[e.token] ??= { a: e.address, n: e.name, g: e.group, t: e.t, last: e.t, b: e.born ?? null, pulled: false, h: null, pct: null });
     if (e.t >= x.last) Object.assign(x, { a: e.address, n: e.name, g: e.group, last: e.t, b: e.born ?? x.b });
-    if (e.pulledAt != null || Object.values(e.at).some(v => v === 0)) x.pulled = true;
+    if (!e.moved && emptied(e)) x.pulled = true;
     if (e.t <= x.t) {
       x.t = e.t;
       const h = ['24h', '6h', '1h'].find(k => e.at[k] != null);

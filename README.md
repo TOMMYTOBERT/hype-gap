@@ -44,7 +44,7 @@ Requires **Node.js 20.6+**. No npm dependencies.
 ```bash
 git clone https://github.com/TOMMYTOBERT/hype-gap.git && cd hype-gap
 cp .env.example .env        # add your CoinGecko Pro API key
-npm test                    # 22 tests
+npm test                    # 23 tests
 npm start                   # http://127.0.0.1:3000, first scan takes ~20 seconds
 ```
 
@@ -70,7 +70,7 @@ Only one place may write proofs: stop the local server before the hosted collect
 
 ## How the CoinGecko API is used
 
-CoinGecko data decides everything Hype Gap shows. All calls are server-side, and the key never reaches the browser. About 30 calls per scan (including up to 4 for locked liquidity), plus one per crowd or rising pool for the wallet check (cached 15 minutes, at most 40 per scan) and two per new token for token facts (cached 6 hours, at most 20 tokens per scan).
+CoinGecko data decides everything Hype Gap shows. All calls are server-side, and the key never reaches the browser. About 30 calls per scan (including up to 4 for locked liquidity), plus one per crowd or rising pool for the wallet check (cached 15 minutes, at most 40 per scan) and two per new token for token facts (cached 6 hours, at most 20 tokens per scan), plus one per emptied pool to see if its token moved (each pool once, at most 60 per scan).
 
 | Endpoint | Used for |
 |---|---|
@@ -81,6 +81,7 @@ CoinGecko data decides everything Hype Gap shows. All calls are server-side, and
 | `/onchain/networks/solana/pools/{address}/trades?trade_volume_in_usd_greater_than=10` | wallet check: distinct wallets behind the last 300 real-money trades, and how many traded both ways |
 | `/onchain/networks/solana/tokens/{mint}/info` | holder count, top-10 share, launchpad status (cached 6h, never decides a group) |
 | `/onchain/networks/solana/tokens/{mint}/holders_chart?days=7` | holder growth over the last 24h |
+| `/onchain/networks/solana/tokens/{mint}/pools` | once per emptied pool: does the token trade in another pool now (graduated or migrated, so not a pull) |
 
 Per pool: last-hour `buys`, `sells`, `buyers`, `sellers`, `volume_usd`, `reserve_in_usd`, `fdv_usd`, `price_change_percentage`, `pool_created_at`, and the 6-hour buy count.
 
@@ -126,6 +127,7 @@ CoinGecko API (onchain / GeckoTerminal data) ──► src/collector.mjs (every 
 - The track record counts flags from 4 Dec 2026 10:22 UTC, when the wallet check went live. Groups with fewer than 20 priced pools are marked too few to compare.
 - On 4–5 Dec GitHub skipped most scheduled scans (none between 02:04 and 10:31 UTC on 5 Dec). A checkpoint not read within 2 hours is skipped, which is why fewer pools have 6h and 24h readings than 1h ones. Since then each run starts the next one.
 - Liquidity pulls are timed to the scan interval (10 minutes) and watched for 2 hours after a flag.
+- A pool can also empty because its token moved on: a launchpad graduation (pump.fun, Meteora DBC) or a migration to a new pool. Since 6 Dec every emptied pool's token is looked up once; if another pool of that token holds $1k+, the pool counts as *moved* and is left out of every count. A one-off check on 6 Dec of the 902 new pools counted as pulled until then: about 4% had moved (16 of 104 bonding-curve pools, 3 in a sample of 100 AMM pools). In 609 (68%) the price had not fallen while the pool emptied, so the liquidity was taken out rather than sold down; in 231 (26%) the price fell 90% or more first.
 - The wallet check only sees tokens in a wallet's associated token accounts (where wallets keep them by default), and only tokens flagged in the last 24 hours.
 - Not financial advice.
 
