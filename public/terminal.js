@@ -61,12 +61,12 @@ function renderKpis(p) {
     ['Buyers, 1h', num(p.buyers), 'big'], ['Sellers, 1h', num(p.sellers)], ['Liquidity', usd(p.liq)],
     ['Price, 1h', pct(p.priceChangeH1), p.priceChangeH1 > 0 ? 'up' : p.priceChangeH1 < 0 ? 'down' : ''],
     ['Pool age', m != null ? span(m) : '–', m != null && m < 60 ? 'fresh' : ''],
-    ['Liquidity locked', p.locked == null ? '–' : `${Math.round(p.locked)}%`, p.locked != null && p.locked < 0.5 ? 'down' : ''],
+    ['Liquidity locked', p.locked == null ? '–' : `${Math.round(p.locked)}%`, p.locked != null && p.locked < LOCKED ? 'down' : ''],
   ];
   $('kpis').innerHTML = k.map(([l, v, c]) => `<div class="${c || ''}"><dt>${l}</dt><dd>${v}</dd></div>`).join('');
   $('d-group').innerHTML = `${sq(p.group)}${esc(GROUPS[p.group])}${p.rank ? `, #${p.rank} trending` : ''}`;
   $('d-why').textContent = [p.why, p.holders].filter(Boolean).join('. ');
-  renderRisk(p.born, board, Date.parse(board.updatedAt));
+  renderRisk(p.born, board, Date.parse(board.updatedAt), p.locked);
 }
 
 function select(addr, { push = true } = {}) {

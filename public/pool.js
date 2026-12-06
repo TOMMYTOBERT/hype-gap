@@ -48,9 +48,10 @@ async function loadPool(addr) {
   fill('dex', el => { el.textContent = h.dex ? `on ${h.dex}` : ''; });
 
   renderFacts(h, addr);
-  poolCard = { name: h.name, group: P.at(-1)[4], rank: P.at(-1)[1], dex: h.dex, buyers: P.at(-1)[2], sellers: P.at(-1)[3], liq: P.at(-1)[6], born: h.born, at: P.at(-1)[0] };
+  poolCard = { name: h.name, group: P.at(-1)[4], rank: P.at(-1)[1], dex: h.dex, buyers: P.at(-1)[2], sellers: P.at(-1)[3], liq: P.at(-1)[6], born: h.born, at: P.at(-1)[0],
+    locked: typeof board === 'object' && board ? Object.values(board.groups || {}).flat().find(x => x.address === addr)?.locked : undefined };  // the terminal's board; the pool page fills it below
   fill('links', el => { const b = el.querySelector('[data-card]'); if (b) b.hidden = false; });
-  if (document.body.dataset.page === 'pool' && h.born) fetch('board.json', { cache: 'no-store' }).then(r => r.json()).then(b => renderRisk(h.born, b, h.points.at(-1)[0])).catch(() => {});
+  if (document.body.dataset.page === 'pool' && h.born) fetch('board.json', { cache: 'no-store' }).then(r => r.json()).then(b => { const locked = Object.values(b.groups || {}).flat().find(x => x.address === addr)?.locked; poolCard.locked = locked; renderRisk(h.born, b, h.points.at(-1)[0], locked); }).catch(() => {});
   const last = P.at(-1), first = P[0];
   fill('now-buyers', el => { el.textContent = num(last[2]); if (document.body.dataset.page === 'pool') countWhenIn(el); });
   fill('now-caption', el => { el.textContent = `buyers and ${num(last[3])} sellers in the hour before our last scan`; });

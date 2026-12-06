@@ -64,7 +64,7 @@ async function ageCanvas({ sp, title, scope, stamp }) {
 }
 
 // one pool: its group, the numbers of our last scan and the base rate for its age
-async function poolCanvas({ name, group, rank, dex, buyers, sellers, liq, born, at }) {
+async function poolCanvas({ name, group, rank, dex, buyers, sellers, liq, born, at, locked }) {
   const { cv, g } = await canvas();
   frame(g, `Scan of ${utc(at)}`);
   g.set(60, 600); g.fillText(name, CX, 178);
@@ -77,7 +77,7 @@ async function poolCanvas({ name, group, rank, dex, buyers, sellers, liq, born, 
     g.set(18, 400, '--color-muted'); g.fillText(l, x, 290);
     g.set(40, 600, i === 3 && born && at - born < 3600e3 ? '--color-error' : '--color-ink'); g.fillText(v, x, 338);
   });
-  const r = ageRisk(born, riskBoard, at);
+  const r = ageRisk(born, riskBoard, at, locked);
   if (r) {
     g.fillStyle = css('--color-paper-2'); g.fillRect(CX, 380, CW - 2 * CX, 172);
     g.fillStyle = css(r.bad ? '--color-error' : '--color-rule'); g.fillRect(CX, 380, 6, 172);

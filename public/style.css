@@ -296,6 +296,7 @@ code { font-family: var(--font-mono); font-size: 0.92em; }
 .grid-fig figcaption { font-size: var(--text-sm); color: var(--color-ink-2); max-width: 44ch; }
 .grid-fig figcaption b.bad { font-size: var(--text-xl); }
 .grid-fig figcaption span { color: var(--color-muted); }
+.lock-note { margin: var(--space-lg) 0 0; font-size: var(--text-sm); color: var(--color-ink-2); max-width: 64ch; }
 /* doc-page motion: bars grow from zero, chart lines draw, the strip fills left to right */
 .reveal.in rect.grow { transform-box: fill-box; animation: grow 800ms cubic-bezier(.2,.7,.2,1) both; animation-delay: 200ms; }
 @keyframes grow { from { transform: scaleX(0); } }

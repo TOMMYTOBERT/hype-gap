@@ -89,21 +89,27 @@ const ageHorizon = sp => ['24h', '6h', '1h'].find(x => sp?.[x]?.new.n >= 100 && 
   || ['24h', '6h', '1h'].find(x => sp?.[x]?.new.n >= 20 && sp?.[x]?.older.n >= 20);
 
 // what happened to pools of this age that we flagged before: a base rate from our own track record, not a prediction
-// `at` is the time of our last scan, so the age matches the rest of the page
-function ageRisk(born, b, at) {
+// `at` is the time of our last scan, so the age matches the rest of the page. A new pool whose locked share is
+// known is compared with new pools locked the same way (90%+ or less), once both have 50+ pools at that check.
+const LOCKED = 90;
+function ageRisk(born, b, at, locked) {
   const h = born && ageHorizon(b?.ageSplit);
   if (!h) return null;
-  const fresh = at - born < 3600e3, s = b.ageSplit[h][fresh ? 'new' : 'older'], k = Math.round(100 * s.pulled / s.n), p = b.pulls;
+  const x = b.ageSplit[h], fresh = at - born < 3600e3, p = b.pulls;
+  const byLock = fresh && locked != null && x.newLocked?.n >= 50 && x.newUnlocked?.n >= 50;
+  const s = byLock ? x[locked >= LOCKED ? 'newLocked' : 'newUnlocked'] : x[fresh ? 'new' : 'older'], k = Math.round(100 * s.pulled / s.n);
+  const head = !fresh ? 'Over 1 hour old.' : !byLock ? 'Under 1 hour old.'
+    : locked >= LOCKED ? `Under 1 hour old, ${Math.round(locked)}% of its liquidity locked.` : `Under 1 hour old, ${Math.round(locked)}% of its liquidity locked (under ${LOCKED}%).`;
   const when = fresh && p?.newPulled >= 10 && p.newAfterBirthMin != null
     ? ` Those pulled went a median <b>${Math.round(p.newAfterBirthMin)} min after launch</b>; this one was ${Math.round((at - born) / 6e4)} min old at our last scan.` : '';
-  return { bad: fresh && k >= 25, html: `<b>${fresh ? 'Under 1 hour old.' : 'Over 1 hour old.'}</b> Of ${num(s.n)} pools we flagged at this age, <b>${num(s.pulled)} (${k}%)</b> had their liquidity pulled by the ${h} check.${when}` };
+  return { bad: fresh && k >= 25, html: `<b>${head}</b> Of ${num(s.n)} pools we flagged ${byLock ? 'like this' : 'at this age'}, <b>${num(s.pulled)} (${k}%)</b> had their liquidity pulled by the ${h} check.${when}` };
 }
 let riskBoard = null;  // the board the last risk line used, for the pool card
-function renderRisk(born, b, at) {
+function renderRisk(born, b, at, locked) {
   riskBoard = b;
   const el = $('d-risk');
   if (!el) return;
-  const r = ageRisk(born, b, at);
+  const r = ageRisk(born, b, at, locked);
   el.hidden = !r;
   if (r) { el.innerHTML = r.html; el.classList.toggle('bad', r.bad); }
 }
@@ -122,6 +128,8 @@ function renderAgeGrids(sp) {
   const a = sp[h], kn = draw('dots-new', a.new, 'Pools under 1 hour old'), ko = draw('dots-old', a.older, 'Older pools');
   $('cap-new').innerHTML = `<b class="bad">${kn}%</b> of pools <b>under 1 hour old</b> when flagged lost their liquidity by the ${h} check <span>(${a.new.pulled} of ${a.new.n})</span>`;
   $('cap-old').innerHTML = `<b>${ko}%</b> of <b>older pools</b> did <span>(${a.older.pulled} of ${a.older.n})</span>`;
+  const ln = $('lock-note'), u = a.newUnlocked, l = a.newLocked, q = s => `${Math.round(100 * s.pulled / s.n)}% (${s.pulled} of ${s.n})`;
+  if (ln) { ln.hidden = !(u?.n >= 50 && l?.n >= 50); if (!ln.hidden) ln.innerHTML = `Locked liquidity splits the new pools further: <b class="bad">${q(u)}</b> with under ${LOCKED}% of their liquidity locked were pulled, against <b>${q(l)}</b> with ${LOCKED}% or more locked.`; }
   sec.hidden = false;
 }
 
