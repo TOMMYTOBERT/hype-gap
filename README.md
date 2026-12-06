@@ -1,6 +1,6 @@
 # Hype Gap: is this Solana trend real?
 
-**Live: [tommytobert.github.io/hype-gap](https://tommytobert.github.io/hype-gap/)** · Track: **Analytics, Data & Media** · Built for *Long Tail*, the CoinGecko API × Superteam hackathon on Solana.
+**Live: [tommytobert.github.io/hype-gap](https://tommytobert.github.io/hype-gap/)** · **Demo video (2 min): [youtu.be/aIOdOGpUCUg](https://youtu.be/aIOdOGpUCUg)** · Track: **Analytics, Data & Media** · Built for *Long Tail*, the CoinGecko API × Superteam hackathon on Solana.
 
 The trending list is where most memecoin traders look first. Hype Gap checks every trending Solana pool against who is really buying, then keeps a public, forward track record of what happened to each pool it flagged. Every flag is written to Solana before it is graded.
 
