@@ -26,14 +26,20 @@ const span = m => m < 60 ? `${Math.round(m)} min` : m < 2880 ? `${Math.round(m /
 // Solana's own public RPC refuses requests from web pages, so the browser reads mainnet through
 // PublicNode's free public RPC first and falls back to Solana's.
 const RPC = { devnet: ['https://api.devnet.solana.com'], 'mainnet-beta': ['https://solana-rpc.publicnode.com', 'https://api.mainnet-beta.solana.com'] };
+// A rate-limited call (429, the wallet check sends ~150) waits and retries the same RPC before falling back.
 async function rpc(method, params, cluster = 'mainnet-beta') {
   let last;
   for (const url of RPC[cluster]) {
-    try {
-      const r = await (await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })).json();
-      if (!r.error) return r.result;
-      last = new Error(r.error.message);
-    } catch (e) { last = e; }
+    for (let i = 0; i < 5; i++) {
+      try {
+        const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+        if (res.status === 429) { last = new Error('rate limited'); await new Promise(r => setTimeout(r, 400 * 2 ** i + Math.random() * 300)); continue; }
+        const r = await res.json();
+        if (!r.error) return r.result;
+        last = new Error(r.error.message);
+      } catch (e) { last = e; }
+      break;
+    }
   }
   throw last;
 }
